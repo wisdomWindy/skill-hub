@@ -11,6 +11,7 @@ Required sections:
 
 - delivery unit identifier
 - workflow efficiency assessment
+- self-healing loop assessment
 - blocking issues
 - non-blocking issues
 - accepted risks
@@ -40,6 +41,17 @@ Required sections:
 - whether context breadth was sufficient for the impact found
 - whether any broader impact should have upgraded the profile earlier
 - confirmation that speed did not skip applicable quality verdicts
+
+`self-healing loop assessment` must include:
+
+- result (`pass` or `fail`)
+- `state.json.loop.iteration`
+- defect inventory grouped by: requirement-mismatch, plan-gap, architecture-gap, logic-error, syntax-type-error, runtime-error, code-organization-error, maintainability-error, technical-debt-blocker
+- independent review findings, not only verification summaries
+- automatic re-entry target for every blocker: `execute`, `plan`, `spec`, `architecture-design`, front-loaded confirmation gate, or `none`
+- issues fixed in the current pass and evidence rechecked after the fix
+- remaining blockers, or `none`
+- completion allowed: `yes` only when no blocker remains and every applicable verification / review verdict passes
 
 `user intent assessment` is required when the spec contains a user intent contract. It must include:
 
@@ -207,6 +219,7 @@ Required sections:
 `merge readiness summary` must include:
 
 - final result (`merge-ready` or `not merge-ready`)
+- confirmation that `self-healing loop compliance` and `self-healing loop assessment` are present and `pass`
 - confirmation that every applicable verification and review verdict registered in `constraint-model.md` is present and `pass`
 - confirmation that `code review checklist assessment` is present and `pass` when production code changed
 - confirmation that `human review readiness assessment` is present and `pass` when production code, tests, mocks, contracts, or generated-facing files changed

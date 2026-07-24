@@ -47,7 +47,7 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 - framework-approved active-delivery-unit plan before `execute`
 - active-delivery-unit execution artifact before `verify`
 - active-delivery-unit verification artifact before `review`
-- active-delivery-unit review artifact with no blockers before advancing to the next module or `complete`
+- active-delivery-unit review artifact with no blockers and self-healing loop assessment passed before advancing to the next module or `complete`
 
 ## Loop Decision Table
 
@@ -57,9 +57,14 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 | PRD-driven request has no requirement-analysis artifact yet | dispatch stage | enter `requirement-analysis` after `intake` and before `requirement-splitting` |
 | PRD-driven request has no requirement-splitting artifacts yet | dispatch stage | enter `requirement-splitting` before `page-design`, `architecture-design`, or `spec` |
 | PRD-driven request has a normalized module missing either raw or normalized companion snapshot | recover gate | stay before `spec`, restore the missing companion artifact, then re-check the gate |
-| Current split module passes `review` and pending split modules remain | advance stage | mark the current module completed, update module queues, promote the next pending module to `current_module_id`, and enter its first required downstream stage |
-| Current split module passes `review` and no pending split modules remain | complete | mark the current module completed, clear `current_module_id`, set `stage=complete`, and set `loop.state=complete` |
-| Non-split request passes `review` | complete | set `stage=complete` and set `loop.state=complete` |
+| Verify or review finds requirement mismatch recoverable from approved source | re-enter spec | repair spec / plan alignment, then continue the same lifecycle run |
+| Verify or review finds a plan gap that makes safe execution require guessing | re-enter plan | repair execute-ready plan, then continue the same lifecycle run |
+| Verify or review finds an architecture gap or wrong abstraction | re-enter architecture-design | repair structure decisions, then continue `architecture-design -> spec -> plan -> execute` |
+| Verify or review finds logic, syntax/type, runtime, code organization, maintainability, or technical-debt blockers recoverable under approved artifacts | re-enter execute | fix the blocker, then rerun `execute -> verify -> review` |
+| Review passes but self-healing loop assessment is missing or has unresolved blockers | recover gate | stay before completion, write or repair the self-healing audit, then route to the owning re-entry stage |
+| Current split module passes `review`, self-healing assessment passes, and pending split modules remain | advance stage | mark the current module completed, update module queues, promote the next pending module to `current_module_id`, and enter its first required downstream stage |
+| Current split module passes `review`, self-healing assessment passes, and no pending split modules remain | complete | mark the current module completed, clear `current_module_id`, set `stage=complete`, and set `loop.state=complete` |
+| Non-split request passes `review` and self-healing assessment passes | complete | set `stage=complete` and set `loop.state=complete` |
 | Gate missing but recoverable from repository state, artifacts, or evidence | recover gate | stay in the same lifecycle position, repair the prerequisite, then re-check the gate |
 | Gate missing and depends on human confirmation or external resource | front-load or block | route to `requirement-analysis`, `intake`, or `bugfix-intake` when the confirmation belongs upstream; set `loop.state=blocked` only when that front-loaded gate cannot be recovered |
 | Execute discovers architecture-design is materially incompatible with actual code constraints or repository reality | re-enter architecture-design | route to `architecture-design`, then continue the same lifecycle run |
@@ -72,6 +77,7 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 - The request may reach `complete` only when the goal contract is satisfied and verified.
 - For split PRD-driven requests, `complete` additionally requires that every module listed in `state.json.module_flow.modules` has completed `review` successfully.
 - For direct-change, bugfix, and other non-split requests, `complete` requires request-level `review` to pass with no blockers.
+- After implementation begins, `complete` also requires self-healing loop compliance and assessment to pass: no recoverable requirement mismatch, logic error, syntax/type error, runtime error, code organization error, maintainability error, or technical-debt blocker may remain.
 - Loop iterations do not themselves prove completion.
 - Workflow-style parallel execution does not create additional lifecycle states or bypass gates.
 - `speed_profile` does not create additional lifecycle states or bypass gates; it only narrows irrelevant context and allows compact artifacts for low-risk requests.
@@ -97,8 +103,11 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 - If upstream requirement content changes enough to alter module boundaries, back to `requirement-splitting` with `reentry_reason=requirement_changed`
 - Verification failure: back to `execute` with `reentry_reason=verification_failed`
 - Blocking review finding: back to `execute` with `reentry_reason=review_blocked`
+- Requirement/spec gap found during verify or review: back to `spec` with `reentry_reason=review_blocked` or `verification_failed`
+- Plan gap found during verify or review: back to `plan` with `reentry_reason=review_blocked` or `verification_failed`
+- Architecture gap found during verify or review: back to `architecture-design` with `reentry_reason=architecture_design_invalidated`
 - `execute -> architecture-design -> spec -> plan -> execute` repeats until architecture design is stable against actual code constraints or a real blocking gate is reached
-- `execute -> verify -> execute -> verify` repeats until verification passes or a real blocking gate is reached
+- `execute -> verify -> review -> owning re-entry stage -> execute -> verify -> review` repeats until self-healing assessment passes or a real blocking gate is reached
 - These rollback paths are same-run loop continuations unless a real blocking gate requires waiting.
 
 ## Artifact Roots

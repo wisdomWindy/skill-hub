@@ -52,6 +52,7 @@ Keep the repository-local workflow in control through one default entry skill th
 - Enforce TypeScript context discipline so TS-affecting work reads the governing `tsconfig` and relevant declaration sources before coding, without falling into repository-wide declaration-file sweeps.
 - Enforce frontend styling discipline so authored styles use Tailwind CSS-style utility classes, keep class values reviewable inline, and do not hide overlong class strings behind constants or computed values.
 - Enforce Vue component extraction discipline so Vue SFC boundaries are extracted only for concrete UI / business ownership, interaction lifecycle, composition, styling, testability, reuse, or readability reasons, and kept inline when extraction would create pass-through, generic, or misleading components.
+- Enforce self-healing loop discipline so implementation is followed by repeated verification, review, defect classification, and automatic re-entry until requirement consistency, logic correctness, syntax/type correctness, runtime safety, code organization, maintainability, and technical-debt control all pass.
 - Enforce workflow-efficiency discipline so each request uses the lowest safe speed profile, scoped context, compact artifacts, and safe parallelism without weakening quality gates.
 
 ## Built-In Constitution
@@ -103,6 +104,8 @@ This skill carries its own workflow constitution and does not require `.agents/A
 - For greenfield work that starts a project, app, package, or frontend surface from scratch, never bypass scaffold selection; prefer the matching project-type scaffold or starter when one exists, and record any justified deviation before implementation.
 - Never declare work complete before the Completion Rule passes.
 - Never treat loop progress as proof of completion; only the goal contract and verification evidence can prove the request is done.
+- Never stop after a single `execute -> verify -> review` pass when review or verification found framework-recoverable blockers; route to the owning stage and continue the same workflow run.
+- Never rely on the user to discover requirement mismatch, logic errors, syntax/type errors, runtime errors, code organization errors, maintainability errors, or technical-debt blockers that can be found from documents, code, tests, type/lint/build checks, or scoped review.
 - When requirements change, update request artifacts first and roll the request back to `spec` or `plan`.
 - When execution proves the current `architecture-design` decisions are materially unfit for actual code constraints, update request artifacts first and roll the request back to `architecture-design`.
 - The main skill owns lifecycle decomposition, progression control, gate checks, and stage routing.
@@ -204,11 +207,12 @@ Loop rules:
 
 - Process only one current action per loop iteration.
 - After each completed stage or recovered gate, re-enter the loop and decide again.
+- After implementation begins, every loop iteration must run the self-healing decision model from `references/policies/self-healing-loop.md`: classify findings, choose the owning re-entry stage, fix recoverable blockers, and re-run verification / review before completion.
 - Treat `requirement-analysis` and `requirement-splitting` as full lifecycle stages with their own exit criteria and loop re-entry, not as intake footnotes.
 - For split PRD-driven requests, treat `review -> next module` as a same-run loop continuation, not as a new request.
 - After `execute`, `verify`, or `review`, continue looping immediately unless the request is truly blocked or has reached `complete`.
 - Unless the request is truly `blocked` or has reached `complete`, do not stop the workflow or emit a terminal completion-style response; continue the next loop action in the same active workflow run.
-- The loop stops only when `stage=complete` with `loop.state=complete`, or when a real external blocking gate requires waiting.
+- The loop stops only when `stage=complete` with `loop.state=complete`, the self-healing audit has no remaining blockers, and every applicable verdict passes; otherwise it stops only when a real external blocking gate requires waiting.
 - If a gate can be satisfied by gathering repository context, repairing missing artifacts, or repairing missing state, do that recovery work inside the loop before stopping.
 - Rollback is a valid loop re-entry path, not an exception outside the workflow.
 - The loop never authorizes stage skipping, stage merging, or bypassing approval gates.
@@ -253,6 +257,7 @@ Workflow rules:
 - For PRD-driven requirements with split modules, do not let `spec`, `plan`, `execute`, `verify`, or `review` span multiple modules at once; downstream work must stay scoped to the active module.
 - If `execute` discovers that the approved `architecture-design` is materially incompatible with actual code constraints, repository structure, dependency boundaries, function organization, or type/data-shape reality, route immediately back to `architecture-design` and continue the same workflow run through `architecture-design -> spec -> plan -> execute` without waiting for a new user prompt.
 - If `verify` fails and the failure can be addressed by implementation work defined by the framework-approved spec and plan, route immediately back to `execute` and continue the loop without waiting for a new user prompt.
+- If `verify` or `review` finds a plan gap, route back to `plan`; if it finds a requirement/spec gap, route back to `spec`; if it finds a structural architecture gap, route back to `architecture-design`; if it finds a human-only decision, route to the front-loaded confirmation gate.
 - If `review` finds blocking issues that can be addressed by implementation work defined by the framework-approved spec and plan, route immediately back to `execute` and continue the loop without waiting for a new user prompt.
 - If the next gate depends on human confirmation, route to `requirement-analysis`, `intake`, or `bugfix-intake` as the front-loaded confirmation gate; only stop there when the decision cannot be recovered from sources or repository context.
 - If the next gate can be satisfied by gathering repository-local context, artifacts, or evidence, obtain that prerequisite first and then continue the lifecycle.
@@ -410,6 +415,7 @@ Load only what is needed:
 - Workflow efficiency profile and fast-path rules: `references/policies/workflow-efficiency.md`
 - Feishu/Lark bug retrieval rules: `references/bugfix-feishu-project.md`
 - Durable policy details: load only the specific `references/policies/*.md` files routed by `policy-index.md` for the current stage and touched risk surface.
+- Self-healing loop policy: `references/policies/self-healing-loop.md`
 - Pattern catalog: `references/patterns/*.md`
 - Pattern catalog loading rule: load only the pattern reference files relevant to triggered candidate signals; do not load every pattern catalog for Level 0 direct-code work.
 - Artifact shape requirements: `references/templates/*.md`
@@ -436,6 +442,7 @@ Non-bypassable gate categories:
 - Code-quality gates: pattern-fit evaluation is required for every delivery unit; missing pattern decision, unjustified pattern ceremony, or unexamined direct code is a blocker.
 - Code-quality gates: single-caller file extraction without an approved boundary reason is a blocker, even when the extracted function is pure or makes the owning page shorter.
 - Code-quality gates: Vue component extraction must satisfy `vue-component-extraction.md`; one-caller pass-through components, generic wrappers, DTO passthrough components, broad optional-prop components, and components extracted only to shorten a file are blockers.
+- Self-healing gates: after implementation begins, verification and review must classify and resolve requirement mismatch, plan gaps, architecture gaps, logic errors, syntax/type errors, runtime errors, code organization errors, maintainability errors, and technical-debt blockers before completion.
 - Review blocker gates: do not pass review with missing required verdicts, unresolved blockers, misleading names, hidden side effects, wrong abstraction, hidden mutation, contract drift, styling violations, failed code-review checklist, unauthorized technology-stack changes, or skipped TypeScript context recovery.
 - Efficiency gates: keep the lowest safe `speed_profile`, use compact artifacts for `S0` / `S1`, prefer scoped reads and checks, and upgrade the profile immediately when wider impact appears; do not downgrade quality verdicts for speed.
 - Completion gates: do not complete until verification and review artifacts exist and every applicable verdict in the constraint-model registry explicitly records `pass`.
@@ -473,7 +480,7 @@ Stage actions belong only to subskills.
 - If execution shows the current `architecture-design` is materially unreasonable, infeasible, or contradicted by actual code constraints, stop coding, set loop re-entry reason to `architecture_design_invalidated`, and route back to `architecture-design`, then continue `architecture-design -> spec -> plan -> execute` in the same active workflow run.
 - If verification fails, set loop re-entry reason to `verification_failed` and route back to `execute`.
 - If review finds blockers, set loop re-entry reason to `review_blocked` and route back to `execute`.
-- After routing back from `verify` or `review`, continue the `execute -> verify` loop in the same active workflow run until verification passes or a real blocking gate is reached.
+- After routing back from `verify` or `review`, continue the owning re-entry loop in the same active workflow run until `execute -> verify -> review` passes with no self-healing blockers or a real blocking gate is reached.
 - If execution discovers the spec is incomplete, ambiguous, or contradicted by reality, stop and route back to `spec` or `plan` before continuing implementation.
 - If TDD cannot be applied to a behavior change, record the reason and the fallback verification method in repository artifacts before continuing.
 - If execution or review finds a clean-code violation severe enough to endanger readability, safe change, or future extension, treat it as a real workflow issue and route it through the normal execute/review loop instead of deferring it as cosmetic feedback.
@@ -488,6 +495,7 @@ Treat a request as complete only after all of the following are true:
 - the goal contract is satisfied by observable results
 - implementation matches the framework-approved spec and plan
 - verification evidence exists for every acceptance criterion
+- self-healing loop compliance and assessment pass after implementation begins
 - review records no unresolved blocking issues
 - every applicable verification and review verdict in `references/policies/constraint-model.md` explicitly records `pass`
 - missing verdicts are treated as failures, not implied passes

@@ -179,7 +179,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 为共享逻辑补行为等价验证
    - 对保持分离或暂缓项写清真实语义差异、分层差异、不足三处稳定生产使用、变化点不确定、变因过多、依赖风险或范围边界
    不能把“不同模块”作为不抽取的唯一理由，不能把“两处相似代码”作为必须抽取的理由，不能让 execute 自行决定是否抽取。
-30. 把 business function / business logic details、clean-code guardrails、plan executable contract、code-review checklist contract、human-review-readiness constraints、expert frontend engineering constraints、production-code-quality constraints、architecture reuse decisions、functional-programming boundaries、pattern decisions、side-effect boundaries、request-layer ownership 写进计划。
+30. 把 business function / business logic details、self-healing loop plan、clean-code guardrails、plan executable contract、code-review checklist contract、human-review-readiness constraints、expert frontend engineering constraints、production-code-quality constraints、architecture reuse decisions、functional-programming boundaries、pattern decisions、side-effect boundaries、request-layer ownership 写进计划。
    - 每个任务都必须承接 spec 的 pattern-fit decision；若任务内新增了选择、适配、创建、编排、副作用协调、状态分支、树处理、访问控制或横切关注点，必须再次确认是否仍适合 direct code。
    - 计划中必须明确 pattern depth level，以及选用 `direct code` / `reuse existing pattern` / `adapt lightweight pattern` / `introduce pattern` 的执行方式。
    - 计划中必须明确前端语法实现形态：function、typed record、discriminated union、object map、hook / composable、component boundary、store action、request module、adapter / mapper、higher-order function，或有批准理由的 class。
@@ -187,6 +187,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 对 bugfix 和局部修改，也要执行 pattern-fit decision；无真实信号时选择 Level 0 direct code 并写短理由即可，不得机械枚举所有未触发模式。
    - 只有出现具体候选信号时，才写被触发的 Adapter、Strategy、State、Command、Chain、Observer / Pub-Sub、Decorator、Facade、Proxy、Composite、Builder 或项目既有模式是否采用及拒绝理由。
    - 不能把 pattern fit 留给 execute 现场判断。
+   - 必须写清 execute 后的 `verify -> review -> owning re-entry stage -> execute` 自愈闭环、缺陷分类、自动回流目标、复查证据和 completion 条件；不能把 bug 发现责任留给用户。
    - 对每个计划新增的 helper、hook、mapper、adapter、constant group 或 utility file，写明真实生产调用方数量和 locality decision。
    - 若只有一个真实生产调用方，默认规划为 owning page / component / hook 内的 local helper；只有 spec 已批准明确边界理由时，才允许规划新独立文件。
    - 不能把“让页面文件短一点”“纯函数应该外置”“以后可能复用”写成新文件理由。
@@ -262,6 +263,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - `execute` 无需猜测表单字段、表格列、展示字段、交互效果、loading 结束条件。
 - `execute` 无需猜测文本输入的隐式边界语义，尤其是纯空格、归一化后空值、长度计算口径、非法字符与校验触发时机。
 - 所有验收标准都已映射到执行任务和验证任务。
+- 计划已写清 self-healing loop plan：执行后如何自动验证、审查、分类缺陷、回流修复、复查证据，以及何时允许 complete。
 - 如 spec 包含 user intent contract，计划已把 literal compliance 与 intent compliance 都映射到任务和验证点。
 - 如存在既有代码修改或移除，计划已拆出操作前功能链路与引用关系审查任务，并拆出操作后链路完整性复查任务。
 - 如存在行为移除，计划已拆出该行为独占依赖闭包的清理与验证任务。
@@ -320,6 +322,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - 不能让 `execute` 自行理解用户真实意图或自行发现 forbidden interpretations。
 - 不能让 `execute` 在未规划功能链路、文件引用关系、调用方、副作用和影响面审查的情况下修改或移除既有代码。
 - 不能让 `execute` 自行发现行为移除后的 orphan helper、unused import、stale request wrapper、obsolete state、测试或注释残留。
+- 不能把需求不一致、逻辑错误、语法 / 类型错误、运行时错误、代码组织错误、可维护性错误或技术债 blocker 的发现与修复责任留给用户；plan 必须规定自愈闭环。
 - 不能因为测试文件仍引用待改或待删代码，就把该测试引用规划成生产代码真实调用方；应规划测试适配。
 - 不能私自把 spec 细化成新行为。
 - 不能从常规做法、相邻模块、样例内容或个人偏好中扩展执行范围。

@@ -16,6 +16,7 @@
 - 来源锚定与禁止扩展边界
 - 业务功能需求点与业务逻辑明细
 - 执行效率与上下文预算
+- 自愈闭环计划
 - 执行可用性合同
 - 任务拆解
 - 功能拆解明细
@@ -70,6 +71,19 @@
 - 最关键的状态流转或交互主线
 - 最大风险点
 - 实施前必须满足的前置条件
+
+### `自愈闭环计划`
+
+实现开始后必需。
+
+至少写清：
+
+- execute 后必须进入 `verify -> review`，不能由用户承担缺陷发现责任
+- verification commands / scoped checks / manual checks
+- review 必查缺陷类别：requirement-mismatch、plan-gap、architecture-gap、logic-error、syntax-type-error、runtime-error、code-organization-error、maintainability-error、technical-debt-blocker
+- 每类 blocker 的默认回流目标：`execute`、`plan`、`spec`、`architecture-design` 或前置确认门
+- 修复后必须复查的证据：测试、类型 / lint / build、功能链路、diff、依赖闭包、可维护性与技术债
+- completion 条件：`self-healing loop compliance: pass`、`self-healing loop assessment: pass`、remaining blockers 为 `none`
 
 ### `用户意图合同承接`
 

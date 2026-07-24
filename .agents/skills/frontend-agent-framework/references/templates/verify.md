@@ -11,6 +11,7 @@ Required top-level sections:
 
 - delivery unit identifier
 - workflow efficiency evidence
+- self-healing loop compliance
 - acceptance coverage
 - user intent compliance
 - change-chain integrity
@@ -44,6 +45,17 @@ Required fields for each acceptance item:
 - scoped commands run
 - broader commands skipped with reason and substitute evidence
 - any profile upgrade found necessary during verification
+
+`self-healing loop compliance` must include:
+
+- result (`pass` or `fail`)
+- `state.json.loop.iteration`
+- defect inventory grouped by: requirement-mismatch, plan-gap, architecture-gap, logic-error, syntax-type-error, runtime-error, code-organization-error, maintainability-error, technical-debt-blocker
+- automatic re-entry target for every failed item: `execute`, `plan`, `spec`, `architecture-design`, front-loaded confirmation gate, or `none`
+- issues fixed in the current pass
+- evidence rechecked after the fix
+- remaining blockers, or `none`
+- completion allowed: `yes` only when no blocker remains and all applicable verification verdicts pass
 
 `user intent compliance` is required when the spec contains a user intent contract. It must include:
 

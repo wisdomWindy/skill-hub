@@ -12,6 +12,7 @@ Required sections:
 - delivery unit identifier
 - framework-approved spec and plan references
 - execution summary
+- self-healing execution notes
 - task-board updates
 - changed files and owned symbols
 - implementation decisions
@@ -29,6 +30,20 @@ Required sections:
 - code-context updates
 - deviations, blockers, and rollback triggers
 - verification handoff notes
+
+### `self-healing execution notes`
+
+Required after implementation begins.
+
+Document:
+
+- `state.json.loop.iteration`
+- whether this execution pass is initial implementation or a re-entry from verify / review
+- source blocker or defect class if re-entered: requirement-mismatch, plan-gap, architecture-gap, logic-error, syntax-type-error, runtime-error, code-organization-error, maintainability-error, or technical-debt-blocker
+- blocker evidence being fixed
+- files and symbols changed for the fix
+- risks or assumptions left for verification
+- focused recheck instructions for verify and review
 
 ### `changed files and owned symbols`
 

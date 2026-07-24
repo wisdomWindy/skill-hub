@@ -33,13 +33,14 @@ description: Stage subskill for verification. Validate the implementation agains
    - `../../references/templates/verify.md`
    - `../../references/policies/policy-index.md`
    - `../../references/policies/constraint-model.md`
-   - 按 `policy-index.md` 的 `verify` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `testing.md`、`source-grounding.md`、`design-patterns.md`；代码改动默认读取 `human-review-readiness.md`；如需选择 scoped verification，读取 `workflow-efficiency.md`
+   - 按 `policy-index.md` 的 `verify` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `testing.md`、`source-grounding.md`、`design-patterns.md`、`self-healing-loop.md`；代码改动默认读取 `human-review-readiness.md`；如需选择 scoped verification，读取 `workflow-efficiency.md`
 2. 产出当前交付单元的 `verification/verification.md`。
 3. 将每条 acceptance criterion 映射到：
    - verification method
    - result
    - evidence
 4. 验证实现是否符合 framework-approved spec，而不是 undocumented intent。
+4.1. 按 `self-healing-loop.md` 做自愈验证：把发现项归类为 requirement-mismatch、plan-gap、architecture-gap、logic-error、syntax-type-error、runtime-error、code-organization-error、maintainability-error、technical-debt-blocker，并为每个 blocker 写明自动回流目标。
 5. 验证实现行为是否全部回溯到 framework-approved spec / plan 的 source-grounding 条目，不能接受无来源行为、相邻模块扩展、样例内容扩展或常规做法扩展。
 6. 验证 spec 与 plan 是否在实现范围内保持同一 function-complete granularity。
 7. 验证 pattern-fit decision 是否在 spec / plan 中存在并被实现遵守：
@@ -113,6 +114,7 @@ description: Stage subskill for verification. Validate the implementation agains
    - 是否无无关改动、格式化噪音、debug code、dead code、commented-out code、stale comments、temporary names、unused imports / exports、stale tests 或 stale mocks
    - 测试、类型检查、lint、手工验证、未运行命令原因和剩余风险是否足以支撑人工评审
 21. 在当前交付单元 `verification/verification.md` 中写出明确的 pass/fail 结论：
+   - `self-healing loop compliance: pass|fail`
    - `spec constraint compliance: pass|fail`
    - `source grounding compliance: pass|fail`
    - `design-pattern compliance: pass|fail`
@@ -128,7 +130,7 @@ description: Stage subskill for verification. Validate the implementation agains
    - `API contract conformance: pass|fail`（如适用）
    - `TypeScript context compliance: pass|fail`（如适用）
 22. 保留 `state.json.loop`，不重置、不改写。
-23. 若验证失败，明确记录失败原因，交回主 skill 回流到 `execute`，并继续同一 workflow run。
+23. 若验证失败，明确记录失败原因和 defect class；交回主 skill 回流到 owning stage：logic / syntax-type / runtime / organization / maintainability / technical-debt 默认回 `execute`，plan-gap 回 `plan`，requirement-mismatch 回 `spec` 或前置确认门，architecture-gap 回 `architecture-design`，并继续同一 workflow run。
 24. 本阶段不能在没有验证工件的情况下宣称完成。
 
 ## 输出格式
@@ -138,6 +140,7 @@ description: Stage subskill for verification. Validate the implementation agains
   - 当前交付单元的 `verification/evidence/` 下的可选证据文件
 - 最终交付物应包含：
   - acceptance coverage mapping
+  - self-healing loop compliance 结论
   - verification evidence
   - spec-constraint compliance 结论
   - source grounding compliance 结论
@@ -160,6 +163,7 @@ description: Stage subskill for verification. Validate the implementation agains
 ## 验收标准
 
 - 每条 acceptance criterion 都已被检查。
+- 当前交付单元 `verification/verification.md` 已明确写出 self-healing loop compliance pass/fail、defect inventory、自动回流目标、已修复项、复查证据和 remaining blockers。
 - 验证范围符合 `speed_profile`，且任何未运行的更大范围命令都有原因和替代证据。
 - 每个验证项都有附件或引用证据。
 - 当前交付单元 `verification/verification.md` 已明确写出 spec constraints pass/fail。
@@ -181,6 +185,7 @@ description: Stage subskill for verification. Validate the implementation agains
 - 当前交付单元 `verification/verification.md` 已明确写出 spec-plan 粒度对齐结论。
 - 对可测试行为的 TDD 例外都有明确理由和替代证据。
 - 若存在失败，要么已修复，要么已明确回流执行。
+- 若存在 framework 可恢复 blocker，不能停下来等用户指出 bug，必须写明 owning stage 并交回主 skill 自动继续。
 - 若工作流要求 handoff / downstream-ready result，也已明确验证。
 - 通过时 `state.json.stage=review`，且保留原有 `loop`。
 - 若失败，记录足够精确，`execute` 不需等待用户重新描述即可继续。
@@ -188,7 +193,9 @@ description: Stage subskill for verification. Validate the implementation agains
 ## 安全边界
 
 - 不能在没有证据时标记完成。
+- 不能在缺少 self-healing loop compliance 或仍有 framework 可恢复 blocker 时标记完成。
 - 不能忽略失败的 acceptance criteria。
+- 不能把需求不一致、逻辑错误、语法 / 类型错误、运行时错误、代码组织错误、可维护性错误或技术债 blocker 留给用户后续发现。
 - 不能把 spec-constraint compliance 当作默认成立而不写 pass/fail。
 - 不能把 source grounding compliance 当作默认成立而不写 pass/fail。
 - 不能把 design-pattern compliance 当作默认成立而不写 pass/fail。

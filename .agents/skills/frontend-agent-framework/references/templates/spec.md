@@ -23,6 +23,7 @@ Required sections:
 - requirement split summary
 - source grounding and traceability
 - workflow efficiency profile
+- self-healing completion bar
 - user intent contract
 - user flow
 - page and module design
@@ -46,6 +47,21 @@ Required sections:
 - acceptance criteria
 - human review and handoff
 - risks
+
+## `self-healing completion bar`
+
+Required after implementation will add, change, or remove code.
+
+Document:
+
+- requirement consistency checks required before completion
+- business logic checks for conditions, fields, permissions, state transitions, validation, adapters, payloads, and display states
+- syntax / type / lint / build checks or justified substitute evidence
+- runtime safety checks for nullability, async errors, loading/error/empty states, cleanup, races, and stale responses
+- code organization checks for imports, exports, callers, tests, mocks, helper locality, component boundaries, and dependency cleanup
+- maintainability checks for naming, function responsibility, constants, readable transformations, side-effect boundaries, and reviewer readability
+- technical-debt blockers that must be fixed in-scope instead of deferred
+- completion requirement: `self-healing loop compliance: pass`, `self-healing loop assessment: pass`, and remaining blockers `none`
 
 ## `user intent contract`
 

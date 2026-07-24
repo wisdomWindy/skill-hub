@@ -187,6 +187,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 
 - 当前交付单元 `spec/spec.md` 已存在，且覆盖 scope、flows、modules、contracts、edge cases、acceptance criteria、risks。
 - spec 已遵守 `speed_profile`：小改动使用紧凑但完整的适用章节，宽影响工作使用完整深度。
+- spec 已记录 self-healing completion bar：需求一致性、业务逻辑、语法 / 类型、运行时安全、代码组织、可维护性、技术债 blocker 和完成条件。
 - 行为颗粒度已达到与 `plan` 对齐的 function-complete granularity。
 - 如存在 user intent contract，spec 已保留 practical goal、forbidden interpretations、success criteria 和 intent-level verification checks。
 - spec 已记录 responsibility boundaries、side-effect placement、duplication ownership、complexity guardrails、pattern use / rejection。

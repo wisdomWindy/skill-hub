@@ -37,10 +37,11 @@ description: Stage subskill for execution. Implement only framework-approved tas
    - `../../references/templates/execution.md`
    - `../../references/templates/code-context.md`
    - `../../references/policies/policy-index.md`
-   - 按 `policy-index.md` 的 `execute` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `source-grounding.md`、`clean-code.md`；生产代码改动默认读取 `code-review-checklist.md`；如果 plan 引用了 execute-readiness 或 plan executable contract，读取 `plan-executable-contract.md`；如需选择上下文或命令范围，读取 `workflow-efficiency.md`
+   - 按 `policy-index.md` 的 `execute` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `source-grounding.md`、`clean-code.md`、`self-healing-loop.md`；生产代码改动默认读取 `code-review-checklist.md`；如果 plan 引用了 execute-readiness 或 plan executable contract，读取 `plan-executable-contract.md`；如需选择上下文或命令范围，读取 `workflow-efficiency.md`
 2. 执行前要求当前交付单元 plan 已通过 framework 自动审批：
    - 拆分 PRD 模块：`state.json.module_flow.modules.<current-module-id>.approvals.plan_approved=true`
    - direct-change、bugfix 或非拆分请求：`state.json.approvals.plan_approved=true`
+   - 如果本次从 verify / review 回流，先读取失败项、defect class、owning stage 与需复查证据；只修复批准范围内的 blocker，不做无关重构。
 3. 仅实现已通过 framework 自动审批的任务。
    - 按 `state.json.speed_profile` 控制上下文范围：`S0` / `S1` 只读取目标闭包内文件、直接调用方、相关测试和必要契约；`S2` / `S3` 才扩大结构扫描。若发现实际影响超出 profile，先更新工件并回退到 `plan`。
 4. 把 spec 与 plan 视为唯一实现合同。
@@ -222,6 +223,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
 - 如果任务移除了行为，已清理该行为独占的 import、helper、常量、类型、请求封装、状态、测试、mock 和注释；保留项都有真实生产调用方。
 - 如果测试文件引用待改或待删代码，已将测试作为适配对象更新、替换或删除；没有把测试引用当作生产代码保留依据。
 - 当前交付单元 `execution/changelog.md` 已记录关键决策与偏差。
+- 当前交付单元 `execution/changelog.md` 已记录 self-healing iteration、回流来源（如有）、修复的 defect class、changed files / symbols、风险点、未解决项和下一步验证重点。
 - 对可测试行为，已记录 test-first 执行步骤或合理例外。
 - 如存在规则、校验、转换、状态派生或 payload 构造，已按计划落实纯函数、不可变数据和显式副作用边界，或记录了合理例外。
 - 如存在 architecture reuse / shared extraction 任务，已按计划抽取或复用公共逻辑，迁移 in-scope 调用方，并删除重复旧路径或记录保持分离的真实差异。
@@ -236,12 +238,13 @@ description: Stage subskill for execution. Implement only framework-approved tas
 - Vue 组件抽取 / 保持内联决策已按 spec / plan 落地；没有现场新增未批准组件边界，也没有抽出无真实边界的透传组件、单调用方无例外组件、泛 wrapper、DTO / form-model passthrough 组件或只为隐藏长 class 的组件。
 - pattern 实现形态符合当前前端栈语法特点，没有无批准地引入后端式 class hierarchy、manager、factory、handler 或 one-method wrapper ceremony。
 - 当前交付单元 `plan/task-board.md` 已反映完成状态。
-- `state.json.stage=verify`，且保留原有 `loop`。
+- `state.json.stage=verify`，且保留原有 `loop`；如果本次修复了 verify / review blocker，必须继续同一 workflow run 进入 verify / review 复查，不能把复查责任交给用户。
 - 已留下足够证据，使 `verify` 能立即接续。
 
 ## 安全边界
 
 - 不能发明新需求。
+- 不能在修复 verify / review blocker 后停下等待用户复查；必须进入 verify / review 自愈闭环。
 - 不能实现没有来源锚定、未进入 framework-approved plan 的行为。
 - 不能猜 plan 未定义的产品行为。
 - 不能猜 plan 未定义的业务功能点、业务规则、条件分支、字段语义、权限 / 可见性、校验口径、错误文案、文件、符号、数据结构、接口字段、状态流、异常分支、清理对象、样式方案或验证命令。

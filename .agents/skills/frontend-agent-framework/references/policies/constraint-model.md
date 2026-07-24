@@ -43,6 +43,7 @@ Avoid these patterns:
 Use these families to decide where a new rule belongs. Use `policy-index.md` for the concrete policy file and stage-loading route.
 
 - Lifecycle and state: main skill, state-machine, relevant subskill transition steps.
+- Self-healing loop: self-healing-loop, state-machine, execute / verify / review transition steps.
 - Source and intent: source-grounding, user-intent, requirement-analysis / intake / bugfix-intake.
 - Existing-code modification: change-chain and removal-cleanup rules in templates and execute / verify / review.
 - Code quality: clean-code, production-code-quality, functional-programming, design-patterns, expert-frontend-engineering.
@@ -58,6 +59,7 @@ Completion requires these verdicts when applicable:
 
 - Always required in verification: `spec constraint compliance: pass`, `source grounding compliance: pass`, `design-pattern compliance: pass`.
 - Always required in review: `clean-code assessment: pass`, `source grounding assessment: pass`, `design-pattern assessment: pass`.
+- Required after implementation begins: `self-healing loop compliance: pass`, `self-healing loop assessment: pass`.
 - Required when the spec contains a user intent contract: `user intent compliance: pass`, `user intent assessment: pass`.
 - Required when modifying or removing existing code: `change-chain integrity: pass`, `change-chain integrity assessment: pass`.
 - Required when removing calls, requests, branches, fields, controls, or side effects: `removal cleanup compliance: pass`, `removal cleanup assessment: pass`.
@@ -85,6 +87,7 @@ When constraints appear to conflict:
 - Vue component extraction requires a concrete UI / business boundary: repeated same-semantics UI, cohesive business section, interaction lifecycle, slot / composition variation, styling readability, focused test surface, or unavoidable page readability pressure. A one-caller pass-through component or a generic wrapper is a wrong abstraction.
 - Design-pattern discipline requires pattern-fit evaluation for every delivery unit, but direct code remains valid when the artifact records why pattern candidates are heavier than the current problem.
 - Workflow efficiency can choose compact artifacts, scoped reads, scoped checks, and fast paths for low-risk work, but it cannot override source grounding, business-logic completeness, approval gates, verification, review, or any applicable verdict in this registry.
+- Self-healing loop controls completion after implementation begins: a delivery unit cannot complete while framework-recoverable requirement mismatch, logic, syntax/type, runtime, code organization, maintainability, or technical-debt blockers remain. Fixable blockers must re-enter the owning stage instead of being handed back to the user.
 - Human-review-readiness can reject technically correct code when the diff is unreviewable, unrelated changes are mixed in, local conventions were ignored, or evidence is insufficient for a reviewer to trust the change.
 - Production-code-quality sets baseline implementation discipline; functional-programming provides the detailed rule for transformations and side-effect boundaries.
 - Code-review checklist assessment is planned before execution, followed during execution, and finalized in review for robustness, maintainability, performance / memory, and technology-stack anchoring; it can fail code that otherwise passes implementation-level policies when reviewer-facing production risks remain or when execute did not follow the approved plan contract.
