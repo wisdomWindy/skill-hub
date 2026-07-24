@@ -40,8 +40,10 @@ Document:
 - `state.json.loop.iteration`
 - whether this execution pass is initial implementation or a re-entry from verify / review
 - source blocker or defect class if re-entered: requirement-mismatch, plan-gap, architecture-gap, logic-error, syntax-type-error, runtime-error, code-organization-error, maintainability-error, or technical-debt-blocker
+- blocker identity, same-stage attempt count, and total attempt count if re-entered
 - blocker evidence being fixed
 - files and symbols changed for the fix
+- progress made in this pass: new evidence, new repair, narrower diagnosis, or escalation
 - risks or assumptions left for verification
 - focused recheck instructions for verify and review
 

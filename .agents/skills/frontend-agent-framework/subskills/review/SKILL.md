@@ -46,6 +46,8 @@ description: Stage subskill for review. Review correctness, standards compliance
    - accepted risks
    - follow-up items
 4.1. 按 `self-healing-loop.md` 做最终自愈评审：独立审查变更代码和功能链路，将发现项归类为 requirement-mismatch、plan-gap、architecture-gap、logic-error、syntax-type-error、runtime-error、code-organization-error、maintainability-error、technical-debt-blocker，并为每个 blocker 指定自动回流目标。
+   - 必须检查 bounded-loop 限制：当前交付单元 self-healing iteration 不得超过 7；同一 blocker 在同一 owning stage 连续失败不得超过 2 次；同一 blocker 总失败不得超过 3 次；本轮必须产生新证据、新修复、更窄诊断或升级。
+   - 如果超过上限或本轮无进展，不能继续回流修复，必须记录 `self-healing loop assessment: fail` 并要求主 skill 设置 `loop.state=blocked`。
 5. 检查实现、验证结论与 review 发现是否全部回溯到 framework-approved spec / plan 的 source-grounding 条目；任何无来源行为、相邻模块扩展、样例内容扩展或常规做法扩展均按 blocker 处理。
 6. 既看功能正确性，也看 clean-code 和 functional-programming 合规性。逐个检查本次新增或扩大作用域的常量是否具有稳定业务语义、约束、必要快照、复杂表达式简化或真实复用价值；以下情况按 blocker 处理：
    - 只给单次使用的显然字面量、模板片段、对象 / 数组、简单属性访问或简单表达式换名
@@ -196,6 +198,7 @@ description: Stage subskill for review. Review correctness, standards compliance
 
 - 当前交付单元 `review/review.md` 已存在并按严重级别记录发现项。
 - 当前交付单元 `review/review.md` 已明确写出 self-healing loop assessment pass/fail、defect inventory、自动回流目标、已修复项、复查证据和 remaining blockers。
+- 当前交付单元 `review/review.md` 已明确写出每个 blocker 的 identity、same-stage attempts、total attempts、是否超过上限，以及本轮是否有新证据 / 新修复 / 更窄诊断 / 升级。
 - review 范围符合 `speed_profile`，小改动没有重复政策样板，大影响改动没有压缩必要风险审查。
 - 已明确说明实现是否全部回溯到 source-grounding 条目，且没有未授权扩展。
 - 如存在 user intent contract，已明确说明实现是否满足用户实际目标并避开 forbidden interpretations。
@@ -228,6 +231,7 @@ description: Stage subskill for review. Review correctness, standards compliance
 - 已明确说明 spec 与 plan 是否保持所需行为颗粒度对齐。
 - 当前交付单元所有 blocker 都已清零，否则必须回流执行。
 - 当前交付单元存在 framework 可恢复 blocker 时，不能停下来等用户发现 bug；必须自动回流到 owning stage 并继续。
+- 若 self-healing 超过上限、同一 blocker 重试超限或本轮无进展，必须停止自动回流并转为 blocked。
 - 拆分模块通过时，主 skill 必须完成模块收口状态迁移后，再推进到下一个模块或 `complete`，且保留原有 `loop`。
 - direct-change、bugfix 或非拆分请求通过且 self-healing loop assessment 通过时，主 skill 必须设置 `stage=complete` 与 `loop.state=complete`。
 
@@ -235,6 +239,7 @@ description: Stage subskill for review. Review correctness, standards compliance
 
 - 不能把 review 压缩成一句批准语。
 - 不能在缺少 self-healing loop assessment 或仍有 framework 可恢复 blocker 时宣称 merge-ready / complete。
+- 不能在同一 blocker 已超出重试上限或无进展时继续循环。
 - 不能接受没有来源锚定的行为或从常规做法、相邻模块、样例内容、个人偏好扩展出来的行为。
 - 不能因为“功能能跑”就忽略严重的可维护性问题。
 - 不能把需求不一致、逻辑错误、语法 / 类型错误、运行时错误、代码组织错误、可维护性错误或技术债 blocker 留给用户后续发现。

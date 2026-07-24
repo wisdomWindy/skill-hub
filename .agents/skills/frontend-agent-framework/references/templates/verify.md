@@ -50,10 +50,14 @@ Required fields for each acceptance item:
 
 - result (`pass` or `fail`)
 - `state.json.loop.iteration`
+- active delivery unit self-healing iteration count and whether it is within the limit `<= 7`
 - defect inventory grouped by: requirement-mismatch, plan-gap, architecture-gap, logic-error, syntax-type-error, runtime-error, code-organization-error, maintainability-error, technical-debt-blocker
+- blocker identity and attempt count for each remaining blocker
 - automatic re-entry target for every failed item: `execute`, `plan`, `spec`, `architecture-design`, front-loaded confirmation gate, or `none`
 - issues fixed in the current pass
 - evidence rechecked after the fix
+- progress check: new evidence, new repair, narrower diagnosis, or escalation; if none, result must be `fail`
+- loop-bound check: same blocker same-stage attempts `<= 2`, same blocker total attempts `<= 3`
 - remaining blockers, or `none`
 - completion allowed: `yes` only when no blocker remains and all applicable verification verdicts pass
 

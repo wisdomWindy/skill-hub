@@ -20,6 +20,36 @@ Do not stop after a successful command if review has not inspected the resulting
 Do not stop after review if review found fixable blockers.
 Do not ask the user to rediscover bugs that the framework can find from documents, code, tests, type checks, lint, runtime reasoning, or changed-file review.
 
+## Loop Bounds and Dead-Loop Prevention
+
+The self-healing loop is bounded. It must continue only while each iteration produces new evidence, a new repair, or a justified escalation to the correct owning stage.
+
+Limits:
+
+- Maximum self-healing iterations for one delivery unit: `7`.
+- Maximum consecutive attempts for the same blocker in the same owning stage: `2`.
+- Maximum total attempts for the same blocker across all owning stages: `3`.
+- If the same blocker fails twice in `execute`, escalate to `plan`, `spec`, or `architecture-design` based on the missing decision.
+- If the same blocker fails three times total, stop the loop and mark the delivery unit `blocked`.
+- If one iteration produces no code change, no artifact repair, no new evidence, and no narrower diagnosis, stop immediately and mark `blocked` for no progress.
+
+Same blocker identity is determined by:
+
+- defect class
+- affected file / symbol / behavior
+- failed acceptance item or review finding
+- owning stage selected for repair
+
+When blocking for loop bounds, record:
+
+- blocker identity
+- attempts made
+- stages tried
+- changes attempted
+- evidence collected
+- why no further safe progress can be made without human input or external information
+- exact question, missing source, or external condition needed to unblock
+
 ## Defect Taxonomy and Owning Re-entry
 
 Classify every issue found in verify or review:
@@ -56,6 +86,8 @@ Before a delivery unit may complete, verify and review must prove all of these a
 Each verify and review artifact must record:
 
 - self-healing iteration number from `state.json.loop.iteration`
+- attempt count for each remaining blocker
+- whether this iteration produced new evidence, new repair, or escalation
 - defect inventory grouped by defect class
 - automatic re-entry target for every blocker
 - what was fixed in the current pass
@@ -70,5 +102,7 @@ Treat these as blockers:
 - Review only summarizes completed work without independently inspecting changed code and feature-chain behavior.
 - Verification records command success but does not map behavior back to acceptance criteria and source-grounded spec / plan.
 - A fixable blocker is reported to the user instead of being routed back into the loop.
+- The same blocker is retried beyond the configured limits instead of escalating or blocking.
+- A loop iteration continues even though it produced no new evidence, no repair, and no narrower diagnosis.
 - The workflow marks `complete` while any defect class above has unresolved framework-recoverable findings.
 - The workflow relies on the user to find logic, syntax, runtime, organization, maintainability, or technical-debt issues that could be found by scoped code review, tests, type/lint/build checks, or source-grounded reasoning.

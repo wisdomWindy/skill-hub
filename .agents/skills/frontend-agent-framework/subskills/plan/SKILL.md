@@ -187,7 +187,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 对 bugfix 和局部修改，也要执行 pattern-fit decision；无真实信号时选择 Level 0 direct code 并写短理由即可，不得机械枚举所有未触发模式。
    - 只有出现具体候选信号时，才写被触发的 Adapter、Strategy、State、Command、Chain、Observer / Pub-Sub、Decorator、Facade、Proxy、Composite、Builder 或项目既有模式是否采用及拒绝理由。
    - 不能把 pattern fit 留给 execute 现场判断。
-   - 必须写清 execute 后的 `verify -> review -> owning re-entry stage -> execute` 自愈闭环、缺陷分类、自动回流目标、复查证据和 completion 条件；不能把 bug 发现责任留给用户。
+   - 必须写清 execute 后的 `verify -> review -> owning re-entry stage -> execute` 自愈闭环、缺陷分类、自动回流目标、bounded-loop 上限、no-progress 停止条件、复查证据和 completion 条件；不能把 bug 发现责任留给用户。
    - 对每个计划新增的 helper、hook、mapper、adapter、constant group 或 utility file，写明真实生产调用方数量和 locality decision。
    - 若只有一个真实生产调用方，默认规划为 owning page / component / hook 内的 local helper；只有 spec 已批准明确边界理由时，才允许规划新独立文件。
    - 不能把“让页面文件短一点”“纯函数应该外置”“以后可能复用”写成新文件理由。
@@ -263,7 +263,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - `execute` 无需猜测表单字段、表格列、展示字段、交互效果、loading 结束条件。
 - `execute` 无需猜测文本输入的隐式边界语义，尤其是纯空格、归一化后空值、长度计算口径、非法字符与校验触发时机。
 - 所有验收标准都已映射到执行任务和验证任务。
-- 计划已写清 self-healing loop plan：执行后如何自动验证、审查、分类缺陷、回流修复、复查证据，以及何时允许 complete。
+- 计划已写清 self-healing loop plan：执行后如何自动验证、审查、分类缺陷、回流修复、bounded-loop 上限、no-progress 停止条件、复查证据，以及何时允许 complete。
 - 如 spec 包含 user intent contract，计划已把 literal compliance 与 intent compliance 都映射到任务和验证点。
 - 如存在既有代码修改或移除，计划已拆出操作前功能链路与引用关系审查任务，并拆出操作后链路完整性复查任务。
 - 如存在行为移除，计划已拆出该行为独占依赖闭包的清理与验证任务。

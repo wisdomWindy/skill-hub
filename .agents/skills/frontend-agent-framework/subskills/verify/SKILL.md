@@ -41,6 +41,8 @@ description: Stage subskill for verification. Validate the implementation agains
    - evidence
 4. 验证实现是否符合 framework-approved spec，而不是 undocumented intent。
 4.1. 按 `self-healing-loop.md` 做自愈验证：把发现项归类为 requirement-mismatch、plan-gap、architecture-gap、logic-error、syntax-type-error、runtime-error、code-organization-error、maintainability-error、technical-debt-blocker，并为每个 blocker 写明自动回流目标。
+   - 必须检查 bounded-loop 限制：当前交付单元 self-healing iteration 不得超过 7；同一 blocker 在同一 owning stage 连续失败不得超过 2 次；同一 blocker 总失败不得超过 3 次；本轮必须产生新证据、新修复、更窄诊断或升级。
+   - 如果超过上限或本轮无进展，不能继续回流修复，必须记录 `self-healing loop compliance: fail` 并要求主 skill 设置 `loop.state=blocked`。
 5. 验证实现行为是否全部回溯到 framework-approved spec / plan 的 source-grounding 条目，不能接受无来源行为、相邻模块扩展、样例内容扩展或常规做法扩展。
 6. 验证 spec 与 plan 是否在实现范围内保持同一 function-complete granularity。
 7. 验证 pattern-fit decision 是否在 spec / plan 中存在并被实现遵守：
@@ -164,6 +166,7 @@ description: Stage subskill for verification. Validate the implementation agains
 
 - 每条 acceptance criterion 都已被检查。
 - 当前交付单元 `verification/verification.md` 已明确写出 self-healing loop compliance pass/fail、defect inventory、自动回流目标、已修复项、复查证据和 remaining blockers。
+- 当前交付单元 `verification/verification.md` 已明确写出每个 blocker 的 identity、same-stage attempts、total attempts、是否超过上限，以及本轮是否有新证据 / 新修复 / 更窄诊断 / 升级。
 - 验证范围符合 `speed_profile`，且任何未运行的更大范围命令都有原因和替代证据。
 - 每个验证项都有附件或引用证据。
 - 当前交付单元 `verification/verification.md` 已明确写出 spec constraints pass/fail。
@@ -186,6 +189,7 @@ description: Stage subskill for verification. Validate the implementation agains
 - 对可测试行为的 TDD 例外都有明确理由和替代证据。
 - 若存在失败，要么已修复，要么已明确回流执行。
 - 若存在 framework 可恢复 blocker，不能停下来等用户指出 bug，必须写明 owning stage 并交回主 skill 自动继续。
+- 若 self-healing 超过上限、同一 blocker 重试超限或本轮无进展，必须停止自动回流并转为 blocked。
 - 若工作流要求 handoff / downstream-ready result，也已明确验证。
 - 通过时 `state.json.stage=review`，且保留原有 `loop`。
 - 若失败，记录足够精确，`execute` 不需等待用户重新描述即可继续。
@@ -194,6 +198,7 @@ description: Stage subskill for verification. Validate the implementation agains
 
 - 不能在没有证据时标记完成。
 - 不能在缺少 self-healing loop compliance 或仍有 framework 可恢复 blocker 时标记完成。
+- 不能在同一 blocker 已超出重试上限或无进展时继续循环。
 - 不能忽略失败的 acceptance criteria。
 - 不能把需求不一致、逻辑错误、语法 / 类型错误、运行时错误、代码组织错误、可维护性错误或技术债 blocker 留给用户后续发现。
 - 不能把 spec-constraint compliance 当作默认成立而不写 pass/fail。

@@ -82,6 +82,8 @@
 - verification commands / scoped checks / manual checks
 - review 必查缺陷类别：requirement-mismatch、plan-gap、architecture-gap、logic-error、syntax-type-error、runtime-error、code-organization-error、maintainability-error、technical-debt-blocker
 - 每类 blocker 的默认回流目标：`execute`、`plan`、`spec`、`architecture-design` 或前置确认门
+- bounded-loop 限制：单交付单元 self-healing iteration `<= 7`，同一 blocker 同一 owning stage 连续失败 `<= 2`，同一 blocker 总失败 `<= 3`
+- no-progress 停止条件：本轮没有新证据、新修复、更窄诊断或升级时必须 blocked
 - 修复后必须复查的证据：测试、类型 / lint / build、功能链路、diff、依赖闭包、可维护性与技术债
 - completion 条件：`self-healing loop compliance: pass`、`self-healing loop assessment: pass`、remaining blockers 为 `none`
 

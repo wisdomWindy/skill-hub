@@ -105,6 +105,7 @@ This skill carries its own workflow constitution and does not require `.agents/A
 - Never declare work complete before the Completion Rule passes.
 - Never treat loop progress as proof of completion; only the goal contract and verification evidence can prove the request is done.
 - Never stop after a single `execute -> verify -> review` pass when review or verification found framework-recoverable blockers; route to the owning stage and continue the same workflow run.
+- Never let self-healing become an unbounded loop; apply the `self-healing-loop.md` limits for max iterations, same-blocker retry count, total attempts, and no-progress detection.
 - Never rely on the user to discover requirement mismatch, logic errors, syntax/type errors, runtime errors, code organization errors, maintainability errors, or technical-debt blockers that can be found from documents, code, tests, type/lint/build checks, or scoped review.
 - When requirements change, update request artifacts first and roll the request back to `spec` or `plan`.
 - When execution proves the current `architecture-design` decisions are materially unfit for actual code constraints, update request artifacts first and roll the request back to `architecture-design`.
@@ -208,11 +209,13 @@ Loop rules:
 - Process only one current action per loop iteration.
 - After each completed stage or recovered gate, re-enter the loop and decide again.
 - After implementation begins, every loop iteration must run the self-healing decision model from `references/policies/self-healing-loop.md`: classify findings, choose the owning re-entry stage, fix recoverable blockers, and re-run verification / review before completion.
+- After implementation begins, every loop iteration must also check self-healing bounds: max 7 iterations per delivery unit, max 2 consecutive same-blocker attempts in one owning stage, max 3 total same-blocker attempts, and no-progress detection.
 - Treat `requirement-analysis` and `requirement-splitting` as full lifecycle stages with their own exit criteria and loop re-entry, not as intake footnotes.
 - For split PRD-driven requests, treat `review -> next module` as a same-run loop continuation, not as a new request.
 - After `execute`, `verify`, or `review`, continue looping immediately unless the request is truly blocked or has reached `complete`.
 - Unless the request is truly `blocked` or has reached `complete`, do not stop the workflow or emit a terminal completion-style response; continue the next loop action in the same active workflow run.
 - The loop stops only when `stage=complete` with `loop.state=complete`, the self-healing audit has no remaining blockers, and every applicable verdict passes; otherwise it stops only when a real external blocking gate requires waiting.
+- The loop must set `loop.state=blocked` when self-healing bounds are exceeded, the same blocker repeats without resolution, or an iteration produces no new evidence, no repair, and no narrower diagnosis.
 - If a gate can be satisfied by gathering repository context, repairing missing artifacts, or repairing missing state, do that recovery work inside the loop before stopping.
 - Rollback is a valid loop re-entry path, not an exception outside the workflow.
 - The loop never authorizes stage skipping, stage merging, or bypassing approval gates.
@@ -443,6 +446,7 @@ Non-bypassable gate categories:
 - Code-quality gates: single-caller file extraction without an approved boundary reason is a blocker, even when the extracted function is pure or makes the owning page shorter.
 - Code-quality gates: Vue component extraction must satisfy `vue-component-extraction.md`; one-caller pass-through components, generic wrappers, DTO passthrough components, broad optional-prop components, and components extracted only to shorten a file are blockers.
 - Self-healing gates: after implementation begins, verification and review must classify and resolve requirement mismatch, plan gaps, architecture gaps, logic errors, syntax/type errors, runtime errors, code organization errors, maintainability errors, and technical-debt blockers before completion.
+- Self-healing gates: the active delivery unit must not exceed the bounded-loop limits in `self-healing-loop.md`; repeated same-blocker failure or no-progress iterations are blockers, not reasons to keep trying.
 - Review blocker gates: do not pass review with missing required verdicts, unresolved blockers, misleading names, hidden side effects, wrong abstraction, hidden mutation, contract drift, styling violations, failed code-review checklist, unauthorized technology-stack changes, or skipped TypeScript context recovery.
 - Efficiency gates: keep the lowest safe `speed_profile`, use compact artifacts for `S0` / `S1`, prefer scoped reads and checks, and upgrade the profile immediately when wider impact appears; do not downgrade quality verdicts for speed.
 - Completion gates: do not complete until verification and review artifacts exist and every applicable verdict in the constraint-model registry explicitly records `pass`.
@@ -481,6 +485,7 @@ Stage actions belong only to subskills.
 - If verification fails, set loop re-entry reason to `verification_failed` and route back to `execute`.
 - If review finds blockers, set loop re-entry reason to `review_blocked` and route back to `execute`.
 - After routing back from `verify` or `review`, continue the owning re-entry loop in the same active workflow run until `execute -> verify -> review` passes with no self-healing blockers or a real blocking gate is reached.
+- If the same blocker fails twice in the same owning stage, escalate to the next owning stage rather than retrying blindly; if the same blocker fails three times total, or the active delivery unit exceeds seven self-healing iterations, mark `loop.state=blocked` and record the exact unblock condition.
 - If execution discovers the spec is incomplete, ambiguous, or contradicted by reality, stop and route back to `spec` or `plan` before continuing implementation.
 - If TDD cannot be applied to a behavior change, record the reason and the fallback verification method in repository artifacts before continuing.
 - If execution or review finds a clean-code violation severe enough to endanger readability, safe change, or future extension, treat it as a real workflow issue and route it through the normal execute/review loop instead of deferring it as cosmetic feedback.

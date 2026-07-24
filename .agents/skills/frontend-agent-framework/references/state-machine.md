@@ -62,6 +62,10 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 | Verify or review finds an architecture gap or wrong abstraction | re-enter architecture-design | repair structure decisions, then continue `architecture-design -> spec -> plan -> execute` |
 | Verify or review finds logic, syntax/type, runtime, code organization, maintainability, or technical-debt blockers recoverable under approved artifacts | re-enter execute | fix the blocker, then rerun `execute -> verify -> review` |
 | Review passes but self-healing loop assessment is missing or has unresolved blockers | recover gate | stay before completion, write or repair the self-healing audit, then route to the owning re-entry stage |
+| Self-healing iteration exceeds `7` for the active delivery unit | block | set `loop.state=blocked`, record attempts, stages tried, evidence, and missing input |
+| Same blocker fails twice in the same owning stage | escalate gate | route to the next owning design stage: `execute -> plan -> spec -> architecture-design` as applicable |
+| Same blocker fails three times total | block | set `loop.state=blocked`, record blocker identity, attempts, and exact unblock condition |
+| Self-healing iteration produced no new evidence, no repair, and no narrower diagnosis | block | set `loop.state=blocked` for no progress |
 | Current split module passes `review`, self-healing assessment passes, and pending split modules remain | advance stage | mark the current module completed, update module queues, promote the next pending module to `current_module_id`, and enter its first required downstream stage |
 | Current split module passes `review`, self-healing assessment passes, and no pending split modules remain | complete | mark the current module completed, clear `current_module_id`, set `stage=complete`, and set `loop.state=complete` |
 | Non-split request passes `review` and self-healing assessment passes | complete | set `stage=complete` and set `loop.state=complete` |
@@ -78,6 +82,8 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 - For split PRD-driven requests, `complete` additionally requires that every module listed in `state.json.module_flow.modules` has completed `review` successfully.
 - For direct-change, bugfix, and other non-split requests, `complete` requires request-level `review` to pass with no blockers.
 - After implementation begins, `complete` also requires self-healing loop compliance and assessment to pass: no recoverable requirement mismatch, logic error, syntax/type error, runtime error, code organization error, maintainability error, or technical-debt blocker may remain.
+- Self-healing is bounded: a delivery unit may not exceed 7 self-healing iterations, the same blocker may not be retried more than 2 consecutive times in the same owning stage, and the same blocker may not be attempted more than 3 times total.
+- A self-healing iteration without new evidence, repair, or narrower diagnosis must block instead of continuing.
 - Loop iterations do not themselves prove completion.
 - Workflow-style parallel execution does not create additional lifecycle states or bypass gates.
 - `speed_profile` does not create additional lifecycle states or bypass gates; it only narrows irrelevant context and allows compact artifacts for low-risk requests.
@@ -106,6 +112,8 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 - Requirement/spec gap found during verify or review: back to `spec` with `reentry_reason=review_blocked` or `verification_failed`
 - Plan gap found during verify or review: back to `plan` with `reentry_reason=review_blocked` or `verification_failed`
 - Architecture gap found during verify or review: back to `architecture-design` with `reentry_reason=architecture_design_invalidated`
+- Same blocker fails twice in `execute`: escalate to `plan`, `spec`, or `architecture-design` based on the missing decision or structural cause
+- Same blocker fails three times total, or self-healing exceeds 7 iterations, or no progress is made: set `loop.state=blocked`
 - `execute -> architecture-design -> spec -> plan -> execute` repeats until architecture design is stable against actual code constraints or a real blocking gate is reached
 - `execute -> verify -> review -> owning re-entry stage -> execute -> verify -> review` repeats until self-healing assessment passes or a real blocking gate is reached
 - These rollback paths are same-run loop continuations unless a real blocking gate requires waiting.
