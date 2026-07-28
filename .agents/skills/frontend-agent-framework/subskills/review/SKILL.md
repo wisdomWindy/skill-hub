@@ -82,6 +82,8 @@ description: Stage subskill for review. Review correctness, standards compliance
    - request-layer ownership
 14. 检查 expert-frontend-engineering policy 是否被正确应用；以下情况按 blocker 处理：
    - 用户旅程只有 happy path，缺少失败、重试、取消、权限、disabled、交接或成功后状态
+   - touched 展示字段的业务语义、格式或精度与 spec / plan 不一致，例如业务含义不同的字段被同一个通用 formatter 错误处理
+   - 链接、跳转字段、高亮 / 强调字段的业务目的、默认态、hover、focus、active、visited、disabled 与 spec / plan 不一致；需求里的业务强调被误做成组件默认 hover 效果
    - mutable state owner 不清，derived state 被无理由写入，或同一业务状态在多个位置可写
    - backend DTO、view model、form model、payload、response handling 的数据生命周期混乱
    - 重叠请求没有 stale response、取消、去重、竞态、幂等或 retry 语义
@@ -146,6 +148,7 @@ description: Stage subskill for review. Review correctness, standards compliance
    - `clean-code assessment: pass|fail`
    - `source grounding assessment: pass|fail`
    - `expert frontend engineering assessment: pass|fail`（如适用）
+   - `field display semantics assessment: pass|fail`（如适用）
    - `frontend architecture quality assessment: pass|fail`（如适用）
    - `architecture reuse assessment: pass|fail`（如适用）
    - `production code quality assessment: pass|fail`（如适用）
@@ -192,6 +195,7 @@ description: Stage subskill for review. Review correctness, standards compliance
   - change-chain integrity findings（修改或移除既有代码时适用）
   - clean-code findings
   - expert-frontend-engineering findings（如适用）
+  - field display semantics findings（如适用）
   - frontend architecture quality findings（如适用）
   - production-code-quality findings（如适用）
   - code-review checklist findings（生产代码改动适用）
@@ -217,6 +221,7 @@ description: Stage subskill for review. Review correctness, standards compliance
 - 如存在既有代码修改或移除，已明确说明操作前链路审查是否充分、操作后链路是否干净、是否存在缺环或多余环节、是否影响邻近功能。
 - 已明确说明 changed area 是否仍有 clean-code blocker。
 - 如新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，已明确说明 expert frontend engineering assessment pass/fail。
+- 如触碰展示字段、日期 / 时间字段、链接字段或高亮字段，已明确说明字段级展示语义和交互视觉状态 assessment pass/fail。
 - 如存在 architecture-design 或 frontend architecture quality constraints，已明确说明 frontend architecture quality assessment pass/fail，并检查业务能力 owner、ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget 和 migration cleanup trigger。
 - 如涉及 Vue 组件拆分，已明确说明哪些候选应抽取、哪些应保持内联，且错误抽取或漏抽已作为 blocker 处理。
 - 如添加或修改生产代码，已明确说明 production code quality assessment pass/fail。
@@ -259,6 +264,7 @@ description: Stage subskill for review. Review correctness, standards compliance
 - 不能把需求不一致、逻辑错误、语法 / 类型错误、运行时错误、代码组织错误、可维护性错误或技术债 blocker 留给用户后续发现。
 - 不能因为自动化验证通过就忽略人工评审可读性、diff scope、局部惯例、证据质量或 reviewer trust。
 - 不能接受局部实现正确但端到端用户旅程、状态生命周期、异步正确性、交互韧性、性能边界、演进安全或证据不足的前端改动。
+- 不能接受局部能点击或能显示但业务展示语义错误的改动；字段语义理解错误、格式精度不符合来源、业务强调被降级为组件默认交互均必须作为 blocker 回流。
 - 不能接受局部实现正确但业务能力 owner、ownership map、state topology、data lifecycle、dependency rule matrix、extension seam、complexity budget 或 migration cleanup trigger 不清楚的前端架构改动。
 - 不能接受 backend DTO 语义、表单控件未选择语义、权限语义、默认值或空值归一泄漏到 component、template、watch、computed 或展示 fallback；这类问题必须回流到 adapter / mapper / `fromDetail` 等数据适配层修正。
 - 不能接受反向依赖、私有符号泄漏、隐藏循环、重复 writable state、无真实变化轴扩展缝，或没有 owner / cleanup trigger 的兼容路径。

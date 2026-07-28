@@ -91,6 +91,8 @@ description: Stage subskill for verification. Validate the implementation agains
    - touched list / async operation / form input 是否具备空状态、loading 状态、错误状态和终止条件
 18. 如 scoped work 新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，验证 expert frontend engineering compliance：
    - 用户旅程是否覆盖入口、前置、可见状态、成功、失败、重试、取消和交接
+   - touched 展示字段是否逐字段符合 spec / plan 的业务语义、展示格式、精度和空值规则；业务含义不同的字段是否没有被通用 formatter 或字段名相似性错误合并
+   - 链接、跳转字段、高亮 / 强调字段是否符合 spec / plan 的业务目的、默认态、hover、focus、active、visited、disabled 视觉合同；业务强调是否没有被误实现为单纯 hover 效果
    - 状态 owner 与数据生命周期是否清晰，没有重复 writable state 或 derived state 误存
    - 异步 loading、去重、取消、过期响应、竞态、幂等、重试语义是否符合 spec / plan
    - 键盘、焦点、语义控件、disabled、确认、权限、反馈是否有证据或合理不适用说明
@@ -132,6 +134,7 @@ description: Stage subskill for verification. Validate the implementation agains
    - `source grounding compliance: pass|fail`
    - `design-pattern compliance: pass|fail`
    - `user intent compliance: pass|fail`（如适用）
+   - `field display semantics compliance: pass|fail`（如适用）
    - `change-chain integrity: pass|fail`（如适用）
    - `removal cleanup compliance: pass|fail`（如适用）
    - `expert frontend engineering compliance: pass|fail`（如适用）
@@ -162,6 +165,7 @@ description: Stage subskill for verification. Validate the implementation agains
   - user-intent compliance 结论（如适用）
   - change-chain integrity 结论（修改或移除既有代码时适用）
   - expert-frontend-engineering compliance 结论（如适用）
+  - field display semantics compliance 结论（如适用）
   - frontend architecture quality compliance 结论（如适用）
   - production-code-quality compliance 结论（如适用）
   - human review readiness compliance 结论（如适用）
@@ -190,6 +194,7 @@ description: Stage subskill for verification. Validate the implementation agains
 - 如存在行为移除，当前交付单元 `verification/verification.md` 已明确写出删除依赖闭包清理结论。
 - 如测试文件引用待改或待删代码，当前交付单元 `verification/verification.md` 已明确写出测试适配结论，且未把测试引用当成生产代码保留依据。
 - 如新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，当前交付单元 `verification/verification.md` 已明确写出 expert frontend engineering compliance pass/fail。
+- 如触碰展示字段、日期 / 时间字段、链接字段或高亮字段，当前交付单元 `verification/verification.md` 已明确写出字段级展示语义和交互视觉状态验证结论。
 - 如存在 architecture-design 或 frontend architecture quality constraints，当前交付单元 `verification/verification.md` 已明确写出 frontend architecture quality compliance pass/fail，并覆盖 ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget 和 migration cleanup trigger。
 - 如涉及 Vue 组件拆分，当前交付单元 `verification/verification.md` 已明确写出抽取 / 不抽取决策是否落实、真实生产调用方数量和单调用方例外是否成立、组件接口是否清晰、是否存在单调用方透传组件、泛 wrapper、DTO / form-model passthrough 或只为隐藏长 class 的组件。
 - 如添加或修改生产代码，当前交付单元 `verification/verification.md` 已明确写出 production code quality compliance pass/fail。
@@ -226,6 +231,7 @@ description: Stage subskill for verification. Validate the implementation agains
 - 不能因为测试文件引用待改或待删生产代码就判定该生产代码仍有真实调用方；测试必须适配新需求。
 - 不能在 spec / plan 存在行为颗粒度冲突时仍判定验证通过。
 - 不能在用户旅程不完整、状态 owner 不清、异步竞态未定义、交互韧性缺失、性能边界未验证、演进双路径无 owner，或证据不足时判定 expert frontend engineering compliance 通过。
+- 不能在字段业务语义解释错误、展示格式 / 精度错误、字段空值展示错误、业务强调被实现成组件默认交互、或交互视觉状态与 spec / plan 不一致时判定 expert frontend engineering compliance 通过。
 - 不能在业务能力 owner 不清、重复 writable state、DTO 语义泄漏到组件或模板、依赖方向反转、extension seam 无真实变化轴、复杂度预算失控、兼容路径无 owner / cleanup trigger，或架构边界缺少可验证证据时判定 frontend architecture quality compliance 通过。
 - 不能在存在缺失类型契约、silent failure、空值语义混淆、命名违规、magic variables、无理由微优化、无批准 class / mutable owner，或缺少边界 UI 状态时判定 production code quality compliance 通过。
 - 不能在存在无关改动、格式化噪音、debug code、dead code、stale comments、temporary names、unused imports / exports、stale tests、stale mocks、局部惯例不符或证据不足时判定 human review readiness compliance 通过。

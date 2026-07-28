@@ -53,6 +53,9 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - 表格要写列意图、行/批量操作、展示与状态
    - 展示类要写字段、分组、布局、格式、显隐
    - 交互/流程要写触发、状态流转、副作用、成功/失败/loading 预期
+   - 所有 touched 展示字段要先写字段级业务语义解释，再写展示合同：字段来源、PRD 标签 / 文案 / 场景、字段在业务流程中的含义、显示格式、显示精度、空值展示、可点击性、默认视觉状态、hover / focus / active / disabled 状态和验收证据
+   - 对任何看似同类的字段，都必须判断当前业务语义是否相同；日期、时间、日期时间、区间、倒计时、相对时间只是常见例子，不能只凭字段类型或字段名套同一个 formatter
+   - 链接、可跳转字段或要求“高亮 / 强调 / 可点击”的字段，必须按需求文档语义写清默认态与交互态的关系；不能把业务要求的强调误解成组件默认 hover 效果
 8. 对文本输入类控件，不能只记录 PRD 明写约束；凡是实现必须自行决定的输入语义，也必须在 spec 中显式写明或写入 clarification / assumption，例如：
    - 是否 `trim`
    - 纯空格输入如何处理
@@ -102,6 +105,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - reviewer 需要的验证证据：测试、类型检查、lint、手工验证、未运行命令原因和剩余风险
 17. 如 scoped work 新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，spec 必须记录 expert frontend engineering constraints：
    - 用户旅程完整性、状态所有权、数据生命周期
+   - 业务展示语义：字段级业务含义、格式精度、强调原因、可点击目的、默认与交互态视觉合同；日期 / 时间差异和链接高亮只是常见检查点
    - 异步正确性：loading owner、请求去重、取消、过期响应、竞态、幂等、重试
    - 交互韧性：键盘、焦点、语义控件、disabled、破坏性确认、权限拒绝、可行动反馈
    - 性能与渲染边界：render scope、大列表、昂贵派生、bundle、响应式 fan-out
@@ -129,6 +133,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - `class` / `className` / class binding 值必须保持可在模板内直接审查，超过项目 formatter 正常行宽或需要多行包裹即视为过长
    - 不允许用常量、map、computed、helper 或 import 变量隐藏过长 class 值
    - 条件 class binding 只能承载小型状态切换，不能承载大段基础样式
+   - 对可点击链接、跳转字段、状态色、标签色、高亮 / 强调字段，必须记录业务上为什么需要强调，以及默认态 / hover / focus / active / disabled / visited 的适用样式；不能用组件默认 hover class 代替需求文档要求的业务强调
 21. 如果 scoped work 是代码架构敏感型，spec 必须记录 `architecture-design` 路由信号和设计输入边界：
    - 哪些业务行为、字段语义、API / DTO、状态流、权限、校验、adapter / mapper、复用候选或设计模式信号需要后续架构设计。
    - 哪些内容是已确认行为合同，后续 `architecture-design` 不得改变。
@@ -176,6 +181,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
   - 前端 / 服务端职责边界承接结果
   - API contract source / type reuse / protobuf handling / adapter-boundary 决策
   - expert frontend engineering constraints
+  - field display semantics and interaction visual-state contracts
   - production code quality constraints
   - human review readiness constraints
   - functional-programming constraints
@@ -202,6 +208,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 - 如添加或修改生产代码，spec 已记录 type-first、fail-fast、strict null、naming、no magic variables、maintainability-first、pure functions over classes、boundary UI states 约束。
 - 如修改生产代码、测试、mock、契约或生成类型可见文件，spec 已记录 human review readiness constraints，包括 diff scope、局部惯例、禁止无关改动和 reviewer-ready evidence。
 - 如新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，spec 已记录 expert frontend engineering constraints。
+- 如触碰展示字段、日期 / 时间字段、链接字段或高亮字段，spec 已逐字段记录业务语义来源、展示格式、精度、空值、可点击性、默认视觉状态和交互态；没有用通用 formatter、通用链接样式或组件默认交互替代来源要求。
 - spec 已记录架构复用候选、可能公共 owner、待 `architecture-design` 决策的问题，以及行为等价验证候选要求（如适用）。
 - 如存在架构敏感变更，spec 已记录 frontend architecture quality routing inputs，并能驱动后续 `architecture-design`。
 - spec 已记录 Anti-DRY 矩阵、共性分类、依赖注入 / 策略边界、反模式红线和 JSDoc traceability 要求（如适用）。
@@ -246,6 +253,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 - 不能把类型契约、fail-fast、严格空值、命名、配置常量归属、性能取舍或边界 UI 状态留给 plan / execute 自行判断。
 - 不能把人工评审可通过性留给 execute 自行补救；代码改动必须在 spec 明确 diff scope、局部惯例、证据要求和禁止无关改动边界。
 - 不能把用户旅程、状态所有权、数据生命周期、异步竞态、交互韧性、性能边界、演进安全或可测试证据留给 plan / execute 自行判断。
+- 不能把字段业务语义、展示精度、强调目的或 hover / focus / active 等视觉状态留给 plan / execute 自行判断；source 已写明或可从业务上下文稳定推出的展示语义必须进入 spec，无法稳定推出时回退前置确认门。
 - 不能把跨模块重复语义逻辑留给 plan 或 execute 自行决定是否抽取；spec 必须触发后续 `architecture-design`。
 - 不能把 Anti-DRY 抽象矩阵、共性分类、依赖倒置策略或错误抽象红线留给 plan / execute 自行判断；它们属于后续 `architecture-design` 的最终决策输入。
 - 不能把纯函数边界、数据不可变性、副作用归属或语义归一位置留给下游自己猜。

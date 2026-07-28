@@ -22,6 +22,7 @@ Required sections:
 - clean-code assessment
 - source grounding assessment
 - expert frontend engineering assessment
+- field display semantics assessment
 - frontend architecture quality assessment
 - architecture reuse assessment
 - production code quality assessment
@@ -125,12 +126,28 @@ Required sections:
 
 - result (`pass` or `fail`)
 - end-to-end user journey findings
+- field-level business display semantics findings or reference to `field display semantics assessment`
 - state ownership and data lifecycle findings
 - async correctness findings for loading, dedupe, cancellation, stale response, race semantics, idempotency, and retry when applicable
 - interaction resilience findings for keyboard, focus, semantic controls, disabled states, destructive confirmations, permissions, and feedback when applicable
 - performance and rendering boundary findings
 - evolution safety findings for migration, compatibility, rollback, cleanup trigger, or dual-path behavior when applicable
 - testability and diagnostic evidence findings
+- required follow-up if failed
+
+`field display semantics assessment` is required when scoped work touches displayed fields, table columns, detail fields, cards, links, tags, status labels, jump targets, date/time fields, or highlighted fields. It must include:
+
+- result (`pass` or `fail`)
+- field / column list reviewed
+- approved spec / plan display contract reference
+- whether each field's business meaning was correctly inferred from source wording, label, surrounding workflow, API / DTO meaning, code facts, and acceptance intent
+- whether technically similar fields were reviewed by business meaning rather than raw type, field name, neighboring code, or component defaults
+- whether fields whose business meaning requires precision use the approved precision and formatter
+- whether amount, status, tag, text, and domain-specific fields use the approved format and empty-value behavior
+- whether clickable / navigational fields have the approved click behavior and visual affordance
+- whether default, hover, focus, active, visited, disabled, and permission-denied states match the approved contract
+- whether source-required business emphasis was incorrectly implemented as interaction-only affordance
+- generic formatter misuse, component-default interaction substitution, or convention-based styling found or ruled out
 - required follow-up if failed
 
 `frontend architecture quality assessment` is required when an architecture-design artifact exists, or when scoped work changes module boundaries, ownership, state/data topology, dependency direction, extension seams, migration paths, public APIs, or frontend architecture. It must include:
@@ -200,6 +217,7 @@ Required sections:
 - Tailwind CSS-style utility class conformance
 - class length and inline reviewability findings
 - findings for any constants, maps, computed properties, helpers, or imported variables that hide overlong class values
+- findings for business emphasis, link affordance, and default / hover / focus / active / disabled state fidelity
 - required follow-up if failed
 
 `API contract assessment` is required when the scoped work touches backend integration. It must include:

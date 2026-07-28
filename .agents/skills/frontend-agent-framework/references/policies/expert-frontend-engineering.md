@@ -28,6 +28,9 @@ Before implementation, reason through these dimensions and record material decis
 ## UI And Interaction Resilience
 
 - Every touched user journey must have clear empty, loading, error, success, disabled, and permission-denied behavior when those states are possible.
+- Every touched business-visible field must preserve its display semantics from source or approved spec. The source meaning must be derived from wording, labels, workflow position, user action, API / DTO clues, code facts, and acceptance intent before choosing formatters, components, precision, or visual states.
+- Do not normalize values through one default formatter or component behavior because the raw type, field name, or neighboring code looks similar. Formatter choice must follow the approved business meaning and precision; missing precision is a spec / plan gap, not an implementation choice.
+- Clickable, navigational, highlighted, emphasized, status, and tag fields must preserve their approved visual-state contract. Determine whether emphasis is a default business state, an interaction affordance, or both from source context; do not assume interaction-only styling because the field is clickable.
 - Destructive, irreversible, or externally visible actions require confirmation or an approved reason not to confirm.
 - Form interactions must define validation timing, error copy, submit gating, submit loading, success handling, failure handling, and dirty-state reset.
 - Focus, keyboard operation, and semantic controls must remain usable for dialogs, drawers, forms, tables, menus, and custom controls.
@@ -72,6 +75,7 @@ Treat these as blockers:
 - Adapter / mapper semantics bypassed by template, computed, or watcher fallback.
 - Async flows with overlapping requests but no stale response, cancellation, dedupe, or idempotency decision.
 - Missing empty, loading, error, disabled, permission, retry, or success behavior for a touched journey where that state is possible.
+- Field-level display semantics are wrong or genericized, including business-meaning-specific fields rendered with an unsuitable generic formatter, or source-required visual emphasis implemented as a component-default hover affordance.
 - Custom interaction that breaks focus, keyboard use, or semantic control expectations.
 - Performance fix that adds cache, watcher, memoization, debounce, throttle, or virtualization without a real bottleneck or dependency rationale.
 - Dual old/new behavior paths without compatibility owner, divergence rule, cleanup trigger, or rollback plan.

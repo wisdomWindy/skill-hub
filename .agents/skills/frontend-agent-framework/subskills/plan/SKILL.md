@@ -63,6 +63,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 每条业务规则写清条件、判断顺序、优先级、输入、输出、默认行为、异常行为和不可做事项
    - 每个业务分支写清触发条件、状态流转、回退、重试、取消、不可达状态和终态
    - 每个字段写清来源、业务含义、合法值、空值语义、默认值、回填规则、展示规则、提交规则和适配 / 归一位置
+   - 每个展示字段写清业务语义、格式精度和视觉状态：先说明它在当前业务流程中代表什么，再说明格式 / 精度 / 强调 / 点击行为；日期 / 时间 / 区间 / 相对时间和链接 / 跳转 / 高亮只是常见检查点
    - 每个校验写清触发时机、阻断条件、错误文案、服务端错误映射和验证方式
    - 每个权限 / 可见性 / 可编辑 / 禁用 / 只读 / 二次确认规则都必须有明确条件
    - 每个跨字段、跨步骤、跨接口或跨状态依赖都必须写清依赖方向和互斥关系
@@ -79,6 +80,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 是否每个任务都有精确业务功能点、业务规则、业务分支、字段语义、状态流、scope、文件 / 符号 owner、数据合同、实现步骤、验证方式和回退条件
    - 是否消除了 execute 需要猜测的业务规则、字段含义、列含义、接口、状态、错误文案、loading 边界、清理目标、测试目标或样式方案
    - 是否明确哪些信息来自 approved spec，哪些来自代码事实，哪些是已批准假设，哪些必须阻塞
+   - 是否每个 touched 展示字段都有字段级业务语义、格式、精度、空值和视觉状态合同；如果缺少语义依据、格式精度或强调状态，必须回退到 spec
    - 是否不存在“按现有逻辑”“按常规处理”“完善相关逻辑”“优化代码”等不能直接执行的模糊任务描述
    - 如果自检不通过，必须回退到 spec 或前置确认 gate，不能自动审批 plan
 11. 对文本输入类控件，计划必须把实现阶段容易漏掉的隐式输入边界拆出来，不能只照抄 PRD 明写约束，例如：
@@ -136,6 +138,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - `class` / `className` / class binding 值不得超过项目 formatter 正常行宽或依赖多行包裹
    - 不得用常量、map、computed、helper 或 import 变量隐藏过长 class 值
    - 过长时必须拆分结构、提取更小组件或降低样式复杂度
+   - 对链接、跳转字段、高亮 / 强调字段、状态色和标签色，必须把 spec 的业务强调原因和默认态 / hover / focus / active / disabled / visited 视觉合同拆成实现和验证任务；不得把业务强调规划成组件默认 hover 效果
 25. 如 scoped work 包含业务规则、校验、筛选排序、payload 构造、状态派生、接口数据到表单或视图模型转换，计划必须把 functional-programming 约束拆进任务：
    - 把确定性规则和数据转换拆成纯函数或纯 mapper 任务
    - 把请求、导航、写状态、缓存、埋点等副作用拆到明确 command / action / request / lifecycle 边界
@@ -166,6 +169,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 明确禁止 execute 擅自更改技术栈、替换组件库、绕过既有样式方案、改变目录引用方式或引入未批准框架 / 库；执行中发现合同缺项必须回退到 plan
 28. 如 scoped work 新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，计划必须把 expert frontend engineering 约束拆进任务：
    - 用户旅程、可见状态、失败/重试/取消/交接
+   - 字段级展示语义：每个业务可见字段的语义来源、格式精度、默认态和交互态；date-only、time-only、datetime、duration、range、relative-time、金额、状态、链接、高亮字段只是常见语义类型
    - 状态所有权、数据生命周期、derived state 与 writable state 边界
    - 异步 loading owner、去重、取消、过期响应、竞态、幂等、重试
    - 键盘、焦点、语义控件、disabled、确认、权限、反馈
@@ -271,10 +275,12 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - 当前交付单元 `plan/task-board.md` 已存在并反映执行单元。
 - plan 已通过 execute-readiness 自检，明确到 execute 不需要猜测产品行为、文件、符号、数据结构、状态流、清理对象或验证命令。
 - plan 已通过业务逻辑完整性自检，明确到 execute 不需要猜测业务功能点、业务规则、条件分支、字段语义、状态流转、权限 / 可见性、校验口径或错误文案。
+- plan 已通过字段展示语义自检，明确到 execute 不需要猜测字段业务含义、格式精度、空值展示、点击目的、强调原因、默认态或 hover / focus / active / disabled 视觉状态。
 - 任务颗粒度与已通过 framework 自动审批的 spec 保持一致，不出现产品含义漂移。
 - 每个任务都有 source-grounding 标签与 spec 来源引用，没有未授权扩展。
 - plan 没有把 missing-source、相邻模块、样例内容或常规做法包装成执行任务。
 - `execute` 无需猜测表单字段、表格列、展示字段、交互效果、loading 结束条件。
+- `execute` 无需猜测看似同类字段是否应使用同一展示方式，也无需猜测可点击 / 高亮字段的业务强调应落在默认态还是交互态。
 - `execute` 无需猜测文本输入的隐式边界语义，尤其是纯空格、归一化后空值、长度计算口径、非法字符与校验触发时机。
 - 所有验收标准都已映射到执行任务和验证任务。
 - 计划已写清 self-healing loop plan：执行后如何自动验证、审查、分类缺陷、回流修复、bounded-loop 上限、no-progress 停止条件、复查证据，以及何时允许 complete。
@@ -331,6 +337,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - 不能把 trigger / context / intervention points 留成隐式。
 - 不能把页面结构、字段定义、列定义、交互结果、loading 规则留空。
 - 不能让 `execute` 自行补产品行为。
+- 不能让 `execute` 自行选择通用 formatter、通用链接样式或组件默认交互；字段级业务语义、展示格式、精度和视觉状态缺失时必须回退到 spec / plan。
 - 不能让 `execute` 自行补类型契约、失败处理、严格空值语义、命名标准、性能取舍、配置常量归属或边界 UI 状态。
 - 不能让 `execute` 自行补 code-review checklist 合同；生产代码改动必须在 plan 先完成健壮性、可维护性、性能与内存、项目规范一致性预检。
 - 不能让 `execute` 自行补人工评审可通过性；代码改动必须在 plan 明确 diff scope、局部惯例、自审项、证据项和禁止无关改动边界。

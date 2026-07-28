@@ -28,6 +28,7 @@ Required sections:
 - user flow
 - page and module design
 - frontend styling constraints
+- field display semantics and interaction visual-state contracts
 - function-complete behavior breakdown
 - expert frontend engineering constraints
 - frontend architecture design routing inputs
@@ -171,6 +172,7 @@ Required when the scoped work adds or changes user-facing frontend behavior, sta
 Document:
 
 - end-to-end user journey: entrypoints, preconditions, visible states, success, failure, retry, cancellation, and handoff
+- business-visible display semantics: field-level display format, precision, empty-state copy, link affordance, highlight persistence, and visual-state contract
 - state ownership: source state, derived state, form state, server state, route state, cache state, and persistence boundaries
 - data lifecycle: backend DTO, adapter / mapper, view model, form model, payload, and response handling
 - async correctness: loading owner, dedupe, cancellation, stale response handling, race semantics, idempotency, and retry semantics
@@ -195,6 +197,35 @@ Document the required pre-code reasoning order and the concrete constraints that
 - boundary UI states: lists need empty state, async operations need loading state, and form inputs need visible error state with concrete copy when the scoped work touches those surfaces
 
 Do not let this section duplicate the functional-programming section. This section owns production-code quality gates; the functional-programming section owns transformation purity, immutability, and side-effect placement in detail.
+
+## `field display semantics and interaction visual-state contracts`
+
+Required when the scoped work adds, changes, displays, or reuses business-visible fields, table columns, detail fields, cards, links, tags, status labels, or jump targets.
+
+This section is about interpreting business meaning first. The categories below are prompts for analysis, not fixed formatting rules.
+
+For each touched field or column, document:
+
+- field / column id and source field
+- source wording, label, surrounding section, user action, workflow step, API / DTO meaning, and code facts used to infer business meaning
+- business meaning in the current feature, not just raw type or field name
+- semantic display role using the project's domain language, with optional diagnostic tags only when useful; examples include business date, event moment, deadline, remaining duration, status badge, navigational affordance, or domain-specific emphasis
+- exact display expression and precision, described from business meaning first; concrete format strings are allowed only after the source or approved code facts justify them
+- empty / invalid / unknown value display
+- whether the field is clickable or navigational
+- default visual state
+- hover, focus, active, visited, disabled, and permission-denied states when material
+- whether highlight is persistent by default or only an interaction state
+- accepted formatter / helper / component to use, or explicit instruction to avoid a generic formatter
+- verification evidence required downstream
+
+Rules:
+
+- Do not infer one display rule from raw type, field name, component default, or neighboring-module habit. First prove the business meaning from source and code facts.
+- Do not infer one format for fields that only look technically similar. Temporal fields, amounts, statuses, links, tags, ids, and booleans can all represent different business concepts that require different presentation or behavior.
+- If the source says a clickable field or link must be highlighted, emphasized, called out, or made visually distinct, determine from the source context whether that is a default business state, an interaction state, or both; do not assume interaction-only styling because the element is clickable.
+- Interaction feedback such as hover may be added only after the default business state is understood; it cannot replace a source-required business emphasis unless source context proves the emphasis exists only during interaction.
+- If the source does not provide enough precision or visual-state information and the distinction changes user-visible behavior, write a clarification and route back to the front-loaded confirmation gate instead of guessing.
 
 ## `human review readiness constraints`
 

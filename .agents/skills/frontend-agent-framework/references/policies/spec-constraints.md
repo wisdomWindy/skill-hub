@@ -24,6 +24,13 @@ This policy defines the design constraints that must be decided or explicitly bo
 - If the current code uses misleading vocabulary that would affect the new work, the spec must call that out as a refactor requirement or accepted limitation.
 - This does not require the spec to micro-name every symbol, but it must define the terminology that downstream implementation should preserve.
 
+### 2.1 Field Display Semantics Constraints
+
+- The spec must define field-level display semantics for every touched business-visible field, not only the data type. The contract must include source wording, PRD label, surrounding workflow, code facts, business meaning, display precision, empty-state copy, interaction affordance, and verification expectation.
+- The implementation choice must be derived from business meaning. Technical categories such as timestamp, string, enum, URL, id, boolean, amount, status, tag, or link are diagnostic prompts, not implementation rules; generic formatters or component defaults must not be applied merely because values look technically similar.
+- Link, navigation, highlighted, emphasized, status, and tag fields must define visual states from business intent before styling. If a source says a field should be visually emphasized, determine whether that emphasis is a default business state, an interaction state, or both; do not assume interaction-only styling because the field is clickable.
+- If business meaning, precision, or visual state cannot be recovered from source, code facts, or confirmed decisions, the spec must record a clarification and roll back to the front-loaded confirmation gate when the distinction changes user-visible behavior.
+
 ### 3. Duplication and Rule Ownership Constraints
 
 - The spec must identify business rules, validation rules, or state transitions that must have one clear ownership point.
@@ -66,7 +73,7 @@ This policy defines the design constraints that must be decided or explicitly bo
 
 - `plan` must turn these spec constraints into concrete tasks, abstraction boundaries, and verification points.
 - `execute` must implement within these constraints instead of inventing a different design shape.
-- `review` must judge code against these declared constraints, including functional-programming boundaries where applicable, not against vague taste alone.
+- `verify` and `review` must judge code against these declared constraints, including field display semantics, interaction visual states, and functional-programming boundaries where applicable, not against vague taste alone.
 
 ## Non-Goals
 

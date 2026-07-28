@@ -34,6 +34,7 @@ It should preserve enough field, state, workflow, permission, dependency, failur
 Reducing follow-up questions means exposing hidden or unclear points concretely; it does not mean deleting uncertain content.
 Human confirmation must be front-loaded here: downstream `spec` and `plan` approval is automatic framework approval, so needs, questions, rules, ambiguous content, fuzzy content, and product decisions that require a person must be resolved, blocked, or explicitly classified before leaving requirement analysis.
 Source grounding must also be front-loaded here: material behavior, field, interaction, state rule, API contract, dependency, task basis, and acceptance basis must be classified before downstream stages use them.
+Business-semantic interpretation must start here. When a source describes displayed fields, table columns, detail blocks, links, tags, status labels, jump targets, emphasis, or other business-visible affordances, record what each item means in the workflow before downstream stages choose formatting, precision, component behavior, or styling.
 
 ### `user intent contract`
 
@@ -119,6 +120,26 @@ Do not rewrite explicit upstream behavior into abstract summaries that would for
 
 When the source contains tables, state enums, permission matrices, interface fields, acceptance bullets, or flow diagrams, preserve their execution-relevant detail as tables or structured lists.
 Do not collapse them into generic sentences such as "support list management", "support audit", or "support synchronization".
+
+### `business-semantic field and interaction inventory`
+
+Required when the source touches displayed fields, table columns, detail fields, cards, links, tags, status labels, jump targets, emphasis, visual distinction, or other business-visible affordances.
+
+For each material item, document:
+
+- source item: field, column, label, UI copy, business term, interaction, or affordance
+- source evidence: exact wording, surrounding section, workflow step, user action, acceptance bullet, API / DTO clue, or scoped code fact
+- business meaning: what the item means in this feature's business process, not just its raw data type, field name, or neighboring implementation pattern
+- user-visible consequence: what the meaning implies for display precision, empty / invalid / unknown value behavior, clickability, emphasis, and default / interaction / disabled / permission states
+- certainty: `confirmed`, `source-derived-safe`, `ambiguous`, `missing-source`, or `external-interface-pending`
+- downstream handling: can enter `spec`, must become a clarification, must be blocked for human confirmation, or must be kept out of scope
+
+Rules:
+
+- Do not mechanically map raw field types to generic display decisions. A timestamp, string, enum, URL, id, or boolean can carry different business meanings in different workflows.
+- Do not mechanically copy a neighboring component's formatter, link style, status color, or interaction state unless source evidence proves the business meaning is the same.
+- Common past failures include applying one generic display strategy to fields with different business meanings, or turning source-required business emphasis into interaction-only styling. Treat these only as examples of semantic mismatch, not as fixed rule categories.
+- If the business meaning cannot be recovered and the distinction affects visible behavior or acceptance, leave requirement analysis through the human-confirmation path rather than letting `spec`, `plan`, or `execute` guess.
 
 ### `developer-facing behavior details`
 

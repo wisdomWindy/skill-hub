@@ -20,6 +20,7 @@ Required top-level sections:
 - source grounding compliance
 - design-pattern compliance
 - expert frontend engineering compliance
+- field display semantics compliance
 - frontend architecture quality compliance
 - architecture reuse compliance
 - production code quality compliance
@@ -147,12 +148,29 @@ Required fields for each acceptance item:
 
 - result (`pass` or `fail`)
 - user journey integrity checks
+- field-level business display semantics checked or delegated to `field display semantics compliance`
 - state ownership and data lifecycle checks
 - async correctness checks for loading, dedupe, cancellation, stale responses, race semantics, idempotency, and retry when applicable
 - interaction resilience checks for keyboard, focus, semantic controls, disabled states, destructive confirmations, permissions, and feedback when applicable
 - performance and rendering boundary checks
 - evolution safety checks for migration, compatibility, rollback, cleanup trigger, or dual-path behavior when applicable
 - testability and diagnostic evidence
+- follow-up if failed
+
+`field display semantics compliance` is required when scoped work touches displayed fields, table columns, detail fields, cards, links, tags, status labels, jump targets, date/time fields, or highlighted fields. It must include:
+
+- result (`pass` or `fail`)
+- checked field / column list
+- approved spec / plan field-display contract reference
+- business-meaning evidence checked for each field: source wording, label, surrounding workflow, API / DTO meaning, code facts, and acceptance intent
+- semantic display role check when useful: project/domain meaning first, with optional diagnostic tags only after the business meaning is proven
+- exact format and precision evidence for every field whose business meaning requires precision
+- empty / invalid / unknown value display evidence
+- formatter / helper / component conformance; generic formatter or component-default substitution found or ruled out
+- clickable / navigational behavior evidence when applicable
+- default, hover, focus, active, visited, disabled, and permission-denied visual-state evidence when applicable
+- business emphasis vs interaction-only affordance check when source requires highlight / emphasis / callout
+- convention-substitution check for technically similar fields, such as temporal values, amounts, statuses, links, tags, ids, or booleans that may have different business meanings
 - follow-up if failed
 
 `frontend architecture quality compliance` is required when an architecture-design artifact exists, or when scoped work changes module boundaries, ownership, state/data topology, dependency direction, extension seams, migration paths, public APIs, or frontend architecture. It must include:
@@ -212,6 +230,7 @@ Required fields for each acceptance item:
 - Tailwind CSS-style utility class conformance
 - class length and inline reviewability check
 - check that overlong class values were not hidden in constants, maps, computed properties, helpers, or imported variables
+- check that source-approved business emphasis, link affordance, and interaction visual states were not replaced by component-default hover classes
 - evidence reference
 - follow-up if failed
 

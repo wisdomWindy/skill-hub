@@ -67,6 +67,7 @@ Completion requires these verdicts when applicable:
 - Required when adding or changing production code: `code review checklist assessment: pass`.
 - Required when changing production code, tests, mocks, contracts, or generated-facing files: `human review readiness compliance: pass`, `human review readiness assessment: pass`.
 - Required when adding or changing user-facing frontend behavior, state flow, data flow, component composition, frontend architecture, or production integration: `expert frontend engineering compliance: pass`, `expert frontend engineering assessment: pass`.
+- Required when touching displayed fields, table columns, detail fields, links, tags, status labels, jump targets, date/time fields, or highlighted fields: `field display semantics compliance: pass`, `field display semantics assessment: pass`.
 - Required when touching transformations, rules, payloads, state derivation, adapters, mappers, or side-effect orchestration: `functional-programming compliance: pass`, `functional-programming assessment: pass`.
 - Required when an architecture-design artifact exists, or when scoped work changes module boundaries, ownership, data/state topology, dependency direction, extension seams, migration paths, or frontend architecture: `frontend architecture quality compliance: pass`, `frontend architecture quality assessment: pass`.
 - Required when touching repeated semantic logic or shared abstraction decisions: `architecture reuse compliance: pass`, `architecture reuse assessment: pass`.
@@ -94,6 +95,7 @@ When constraints appear to conflict:
 - Production-code-quality sets baseline implementation discipline; functional-programming provides the detailed rule for transformations and side-effect boundaries.
 - Code-review checklist assessment is planned before execution, followed during execution, and finalized in review for robustness, maintainability, performance / memory, and technology-stack anchoring; it can fail code that otherwise passes implementation-level policies when reviewer-facing production risks remain or when execute did not follow the approved plan contract.
 - Expert-frontend-engineering coordinates end-to-end frontend concerns across state ownership, async correctness, interaction resilience, performance boundaries, evolution safety, and evidence. It should reference specific policies instead of duplicating them.
+- Field display semantics are owned by `expert-frontend-engineering.md` for business-visible behavior and by `frontend-components.md` for visual-state styling mechanics. Generic formatter use or interaction-only affordance cannot override source-grounded field contracts.
 - Frontend-components owns styling mechanics; vue-component-extraction owns Vue SFC extraction criteria and props / emits / slots boundaries; production-code-quality owns boundary UI states.
 - API-contracts and TypeScript-context own contract/type sources; production-code-quality owns local type precision and null/failure handling.
 
