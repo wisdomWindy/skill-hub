@@ -9,7 +9,7 @@
 
 When `requirements/requirement-map.md` exists, treat it as a required upstream input for PRD-driven requests and preserve its module boundaries, source traceability, and carry-forward checklist in the spec.
 When `design/page-design.md` or `module-runs/<module-id>/design/page-design.md` exists, treat it as a required upstream input and carry its layout, hierarchy, styling, and interaction decisions into the spec instead of redefining them from scratch.
-When `design/architecture-design.md` or `module-runs/<module-id>/design/architecture-design.md` exists, treat it as a required upstream input and carry its module boundaries, file structure, dependency direction, function structure, data structures, and type decisions into the spec instead of redefining them from scratch.
+`architecture-design` runs after framework-approved spec. Do not treat `design/architecture-design.md` as a normal upstream input to spec; if a later architecture pass proves the spec behavior or scope is wrong, roll back to spec and repair it explicitly.
 The acceptance criteria must function as the request's operational goal contract: concrete, observable, and preferably machine-checkable rather than subjective.
 The spec must not expand source material. Every material behavior, field, interaction, state rule, API contract, dependency, acceptance criterion, and implementation constraint must be source-backed, code-fact-backed, confirmed, or safely source-derived.
 
@@ -30,6 +30,7 @@ Required sections:
 - frontend styling constraints
 - function-complete behavior breakdown
 - expert frontend engineering constraints
+- frontend architecture design routing inputs
 - production code quality constraints
 - human review readiness constraints
 - functional-programming constraints
@@ -226,6 +227,25 @@ Document:
 - migration scope for in-scope callers
 - behavior-equivalence verification required downstream
 - JSDoc traceability requirement for promoted shared APIs, including `@see` or representative `@example` references
+
+## `frontend architecture design routing inputs`
+
+Required when scoped work changes frontend architecture, module boundaries, ownership, state flow, data flow, dependency direction, extension seams, migration paths, public APIs, shared abstractions, or cross-file collaboration.
+
+Document:
+
+- `architecture-design_required: true`
+- behavior, fields, interactions, state rules, API contracts, permissions, validation, and acceptance criteria that architecture-design must not change
+- architecture-sensitive questions that need final design: business capability owner, module boundary, ownership map, state topology, data lifecycle, dependency rule matrix, extension seams, complexity budget, migration / compatibility / fallback cleanup triggers, shared abstraction ownership, public APIs, and file locality
+- source-grounded code facts or scoped code-context evidence that architecture-design must consider
+- conditions that require architecture-design to roll back to `spec`, such as changed behavior, changed scope, changed acceptance criteria, or changed data/API semantics
+- verification needed later for `frontend architecture quality compliance`
+
+Rules:
+
+- Do not use this section to make final architecture decisions that belong to `architecture-design`.
+- Do not let downstream architecture alter source-grounded behavior or data semantics without rolling back to spec.
+- Do not omit the architecture-design routing signal when module boundaries, ownership, state/data topology, dependency direction, shared abstraction, or extension seam decisions are material.
 
 ## `locality and file-extraction constraints`
 

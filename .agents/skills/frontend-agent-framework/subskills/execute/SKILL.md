@@ -37,7 +37,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
    - `../../references/templates/execution.md`
    - `../../references/templates/code-context.md`
    - `../../references/policies/policy-index.md`
-   - 按 `policy-index.md` 的 `execute` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `source-grounding.md`、`clean-code.md`、`self-healing-loop.md`；生产代码改动默认读取 `code-review-checklist.md`；如果 plan 引用了 execute-readiness 或 plan executable contract，读取 `plan-executable-contract.md`；如需选择上下文或命令范围，读取 `workflow-efficiency.md`
+   - 按 `policy-index.md` 的 `execute` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `source-grounding.md`、`clean-code.md`、`self-healing-loop.md`；生产代码改动默认读取 `code-review-checklist.md`；如果存在架构设计工件或 plan 包含 frontend architecture quality constraints，读取 `frontend-architecture.md`；如果 plan 引用了 execute-readiness 或 plan executable contract，读取 `plan-executable-contract.md`；如需选择上下文或命令范围，读取 `workflow-efficiency.md`
 2. 执行前要求当前交付单元 plan 已通过 framework 自动审批：
    - 拆分 PRD 模块：`state.json.module_flow.modules.<current-module-id>.approvals.plan_approved=true`
    - direct-change、bugfix 或非拆分请求：`state.json.approvals.plan_approved=true`
@@ -140,7 +140,16 @@ description: Stage subskill for execution. Implement only framework-approved tas
    - `class` / `className` / class binding 值必须保持模板内可读，不超过项目 formatter 正常行宽或依赖多行包裹
    - 不得把过长 class 值移入常量、map、computed、helper 或 import 变量来绕过长度限制
    - 如 class 值过长，拆分 markup、提取更小组件或降低样式复杂度
-20. 如果存在当前交付单元 `architecture-design`，把它视为执行期必须遵守的结构输入，包括模块边界、文件结构、代码关系、函数分层、数据结构、类型策略、复用候选和公共抽象决策。
+20. 如果存在当前交付单元 `architecture-design`，把它视为执行期必须遵守的结构输入，包括模块边界、文件结构、代码关系、函数分层、数据结构、类型策略、复用候选、公共抽象决策、business capability owner、ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget 和 migration cleanup triggers。
+   如 spec / plan 包含 frontend architecture quality constraints，必须逐项落实：
+   - 业务能力 owner 和模块边界必须和已批准工件一致，不能为了局部方便把业务规则塞回 page container 或展示组件。
+   - page orchestration、business rules、form model、view model、request transport、adapter normalization、server/client/route state、permissions、side effects 必须有清晰 owner。
+   - 每个业务 state 只能有一个 writable owner；derived state 只能从源状态计算，除非已批准同步 / 缓存模型。
+   - DTO 语义必须在 adapter / mapper / `fromDetail` 等适配层归一，再进入 view model、form model、props 或 payload；不得在 template、watch、computed 或展示 fallback 中临时修正数据语义。
+   - import 必须遵守 dependency rule matrix；不得引入 forbidden import、私有符号泄漏、反向依赖或隐藏循环。
+   - extension seam 只能按已批准真实变化轴落地；不得现场新增 registry、manager、factory、plugin-like 机制或 speculative future-proofing。
+   - complexity budget 必须被执行；超过新增文件、公开 API、间接层级、响应式 fan-out 或迁移范围预算时，停止并回退到 `architecture-design` 或 `plan`。
+   - migration、compatibility、fallback、feature flag 或 dual-path 必须有 owner、cleanup trigger 和 rollback 面；不能留下无主临时路径。
 21. 如果实际代码情况证明当前 `architecture-design` 在下列任一方面 materially 不合理、不合适、不可行或与现实冲突，必须停止继续实现并回退到 `architecture-design`，不能在执行阶段临时绕过：
    - 模块边界
    - 文件结构
@@ -149,7 +158,14 @@ description: Stage subskill for execution. Implement only framework-approved tas
    - 数据结构
    - 类型设计
    - 复用候选与公共抽象 owner
-22. 发生上述回退时，先把触发证据和实际约束写入当前交付单元 `execution/changelog.md` 与 `artifacts/code-context.md`，再由主 workflow 继续 `architecture-design -> spec -> plan -> execute` 循环，直到架构设计稳定。
+   - ownership map
+   - state topology
+   - data lifecycle
+   - dependency rule matrix
+   - extension seams
+   - complexity budget
+   - migration cleanup trigger
+22. 发生上述回退时，先把触发证据和实际约束写入当前交付单元 `execution/changelog.md` 与 `artifacts/code-context.md`，再由主 workflow 继续 `architecture-design -> plan -> execute` 循环，直到架构设计稳定；如果修正会改变行为、scope、acceptance criteria、字段语义、权限语义、API 语义或 source-grounded spec meaning，必须先回退到 `spec` 修复行为合同。
 23. 如果 scoped work 为从 0 开始搭建项目、应用、包或前端业务面：
    - 先按已通过 framework 自动审批的 spec / plan 确认脚手架或 starter 选择
    - 有合适脚手架时，优先基于该脚手架落地，而不是手写 bootstrap
@@ -199,6 +215,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
   - 任务状态更新
   - 修改或移除既有代码时的变更前链路审查与变更后链路复查记录
   - expert-frontend-engineering 执行记录（如适用）
+  - frontend architecture quality 执行记录（如适用）
   - production-code-quality 执行记录（如适用）
   - code-review checklist contract 执行记录（生产代码改动适用）
   - human-review-readiness pre-review self-check 记录（代码改动适用）
@@ -219,6 +236,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
 - 如添加或修改生产代码，已按 plan 的 code-review checklist contract 落实健壮性、可维护性、性能与内存、项目规范一致性，并记录任何回退到 plan 的缺口。
 - 如修改生产代码、测试、mock、契约或生成类型可见文件，已执行 human-review-readiness self-check，diff scoped、无无关改动、无调试 / 死代码 / stale artifacts，且证据足以支撑人工评审。
 - 如新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，已按 expert frontend engineering 约束落实并记录。
+- 如存在 architecture-design 或 frontend architecture quality constraints，已落实并记录业务能力 owner、ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget、migration cleanup trigger；没有 DTO 语义泄漏、重复 writable state、反向依赖、无真实变化轴扩展缝或无主临时路径。
 - 如果修改或移除了既有代码，已审查完整功能链路、文件引用关系、调用方、副作用与影响面，并在操作后复查链路正常、无缺环、无多余环节。
 - 如果任务移除了行为，已清理该行为独占的 import、helper、常量、类型、请求封装、状态、测试、mock 和注释；保留项都有真实生产调用方。
 - 如果测试文件引用待改或待删代码，已将测试作为适配对象更新、替换或删除；没有把测试引用当作生产代码保留依据。
@@ -229,6 +247,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
 - 如存在 architecture reuse / shared extraction 任务，已按计划抽取或复用公共逻辑，迁移 in-scope 调用方，并删除重复旧路径或记录保持分离的真实差异。
 - 如执行了公共抽取，已按 Anti-DRY 矩阵、共性分类、依赖注入 / 策略边界、JSDoc traceability 和反模式红线落地。
 - 若执行期曾发现架构设计与实际代码约束冲突，已留下可驱动 `architecture-design` 修正的证据。
+- 当前交付单元 `execution/changelog.md` 已包含 `frontend architecture quality execution notes`（如适用），足以让 verify / review 检查架构边界，而不是只验证 happy path。
 - 若 scoped work 为 greenfield，执行已按批准工件优先采用对应脚手架或已记录拒绝理由。
 - 如涉及样式变更，执行结果遵守 Tailwind CSS-style utility class、class 值长度、禁止隐藏过长 class 字符串的约束。
 - 新增常量均能说明其业务语义、约束、必要快照、可读性收益或真实复用价值；不存在只给一次性显然值换名的无意义常量。
@@ -257,6 +276,9 @@ description: Stage subskill for execution. Implement only framework-approved tas
 - 不能在未先明确类型契约、失败处理、严格空值语义、命名规则、配置常量归属、性能取舍和边界 UI 状态的情况下写生产代码。
 - 不能在 plan 缺少 code-review checklist contract 时继续写生产代码；不能绕过 plan 中关于外部数据判空、API 异常处理、巨型函数拆分、魔法数字、高频事件、cleanup 和技术栈锚定的约束。
 - 不能实现局部正确但端到端用户旅程、状态生命周期、异步竞态、交互韧性、演进安全或测试证据不完整的前端改动。
+- 不能实现局部正确但业务能力 owner、ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget 或 migration cleanup trigger 不清楚的前端架构改动。
+- 不能让 backend DTO 语义泄漏到 component、template、watch、computed 或展示兜底；接口返回值与表单控件语义不一致时，必须在 adapter / mapper / `fromDetail` 等数据适配层归一。
+- 不能新增反向依赖、私有符号泄漏、隐藏循环、重复 writable state、无真实变化轴扩展缝，或没有 owner / cleanup trigger 的兼容路径。
 - 不能吞错、忽略 promise rejected、用默认成功掩盖失败，或把 `null` / `undefined` 语义混成一个展示兜底。
 - 不能使用不合规布尔命名、props 回调命名、内部事件处理命名或模糊函数动词。
 - 不能让 helper 隐式依赖未声明的外部上下文；真实配置常量必须归属到最窄稳定 owner。

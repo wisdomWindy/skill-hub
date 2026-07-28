@@ -52,7 +52,7 @@ For each module or functional unit, include:
 - one-sentence scope summary
 - execution order
 - whether `page-design` is required before `spec`
-- whether `architecture-design` is required before `spec`
+- whether `architecture-design` is required after `spec` and before `plan`
 - downstream consumer notes for `spec` and `plan`
 - frontend-owned work, server-owned work, shared contract work, and external-interface pending items inherited from requirement analysis
 - downstream run artifact root
@@ -100,7 +100,7 @@ For split PRD-driven requests, define:
 
 - the exact sequential execution order
 - the first module that should become `state.json.module_flow.current_module_id`
-- whether each module starts at `page-design`, `architecture-design`, or `spec`
+- whether each module starts at `page-design` or `spec`; `architecture-design`, when required, runs after that module's framework-approved `spec` and before `plan`
 - any strict dependency that prevents a later module from starting before an earlier module passes `review`
 
 ## `requirements/modules/<module-id>.md`

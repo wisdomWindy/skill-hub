@@ -17,6 +17,7 @@ Required sections:
 - changed files and owned symbols
 - implementation decisions
 - expert frontend engineering execution notes
+- frontend architecture quality execution notes
 - production code quality execution notes
 - human review readiness notes
 - TDD evidence or documented exception
@@ -114,6 +115,23 @@ Document:
 - render scope, large-list, expensive derivation, bundle, and reactive fan-out decisions followed
 - migration, compatibility, rollback, cleanup trigger, or dual-path decisions followed
 - testability and diagnostic evidence handed to verification
+
+### `frontend architecture quality execution notes`
+
+Required when an architecture-design artifact exists or the approved spec / plan contains frontend architecture quality constraints.
+
+Document:
+
+- architecture decision ids followed
+- business capability owner and module boundary implemented or intentionally unchanged
+- ownership map implemented for page orchestration, business rules, form model, view model, request transport, adapter normalization, state, permissions, and side effects
+- state topology implemented for writable state, derived state, async state, cleanup, cancellation, stale response handling, and synchronization
+- data lifecycle implementation from DTO -> adapter / mapper -> view model / domain model -> form model / props -> payload
+- dependency rule matrix conformance: allowed imports used, forbidden imports avoided, public APIs respected, private symbols not leaked, and cycles found or ruled out
+- extension seams created, kept out, or rejected, with the real variation axis
+- complexity budget result: file count, new public APIs, indirection depth, reactive fan-out, and migration scope
+- migration, compatibility, fallback, feature flag, or dual-path cleanup trigger and owner
+- architecture mismatches that require rollback to `architecture-design`
 
 ### `change-chain review evidence`
 

@@ -22,6 +22,7 @@ Required sections:
 - clean-code assessment
 - source grounding assessment
 - expert frontend engineering assessment
+- frontend architecture quality assessment
 - architecture reuse assessment
 - production code quality assessment
 - code review checklist assessment
@@ -132,6 +133,21 @@ Required sections:
 - testability and diagnostic evidence findings
 - required follow-up if failed
 
+`frontend architecture quality assessment` is required when an architecture-design artifact exists, or when scoped work changes module boundaries, ownership, state/data topology, dependency direction, extension seams, migration paths, public APIs, or frontend architecture. It must include:
+
+- result (`pass` or `fail`)
+- whether architecture decision ids were implemented and verified
+- whether business capability owner and module boundary are clear
+- whether ownership map is coherent for page orchestration, business rules, form model, view model, request transport, adapter normalization, server/client/route state, permissions, and side effects
+- whether state topology has one writable owner per business state and derived state is not duplicated without approval
+- whether data lifecycle keeps DTO semantics out of components, templates, watchers, and display fallbacks
+- whether dependency rule matrix was respected, including allowed imports, forbidden imports, public APIs, private symbols, and cycle risk
+- whether extension seams are backed by real variation axes and rejected future-proofing stayed rejected
+- whether complexity budget was respected or intentionally rolled back
+- whether migration, compatibility, fallback, feature flag, or dual-path code has an owner, cleanup trigger, and rollback surface
+- architecture blockers found or ruled out: unclear owner, reversed dependency, DTO leakage, duplicated writable state, unjustified seam, unowned temporary path, or unverifiable boundary
+- required follow-up if failed
+
 `functional-programming assessment` is required when the scoped work includes business rules, validation, data transformations, payload construction, state derivation, adapter / mapper normalization, or side-effect orchestration. It must include:
 
 - result (`pass` or `fail`)
@@ -227,6 +243,7 @@ Required sections:
 - confirmation that every applicable verification and review verdict registered in `constraint-model.md` is present and `pass`
 - confirmation that `code review checklist assessment` is present and `pass` when production code changed
 - confirmation that `human review readiness assessment` is present and `pass` when production code, tests, mocks, contracts, or generated-facing files changed
+- confirmation that `frontend architecture quality compliance` and `frontend architecture quality assessment` are present and `pass` when architecture quality is applicable
 - blocking issues that prevent merge readiness, or `none`
 - reviewer-facing evidence summary: tests, type checks, lint checks, manual checks, commands not run with reason, and accepted risks
 - out-of-scope changes found or ruled out

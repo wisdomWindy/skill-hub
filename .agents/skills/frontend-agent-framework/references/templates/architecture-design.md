@@ -13,9 +13,16 @@ Required sections:
 - architecture objective
 - architecture scope and triggers
 - upstream inputs and assumptions
+- expert architecture decision records
+- business capability and ownership map
 - module boundary design
 - file and directory structure
 - code relationship and dependency direction
+- state topology and data lifecycle
+- dependency rule matrix
+- extension seams and rejected future-proofing
+- complexity budget
+- migration, compatibility, and cleanup design
 - locality and file-extraction decisions
 - reuse candidate inventory
 - Anti-DRY abstraction matrix
@@ -32,6 +39,83 @@ Required sections:
 - readability and maintenance guardrails
 - architecture risks
 - open architecture questions
+
+### `expert architecture decision records`
+
+For each architecture-impacting decision, document:
+
+- decision id and scoped problem
+- chosen design and owner
+- alternatives considered, including direct local code
+- why the chosen design is the smallest sufficient structure
+- dependency direction before and after
+- state owner and data owner before and after
+- side-effect owner before and after
+- extension seams created or rejected
+- migration and cleanup obligations
+- verification evidence required
+
+### `business capability and ownership map`
+
+Document:
+
+- business capability or workflow owned by each module / component / hook / adapter / store / service
+- owner for page orchestration, business rules, form model, view model, request transport, adapter normalization, server state, client UI state, route state, permissions, and side effects
+- forbidden owners, such as templates owning DTO normalization or shared utilities owning feature policy
+
+### `state topology and data lifecycle`
+
+Document:
+
+- writable state owners
+- derived state and why it should not be duplicated as writable state
+- backend DTO -> adapter / mapper -> view model / domain model -> form model / component props -> payload flow
+- where null, empty, invalid, default, permission, and enum semantics are normalized
+- async state ownership for loading, error, stale response, cancellation, dedupe, retry, and cleanup
+
+### `dependency rule matrix`
+
+Document:
+
+- allowed imports
+- forbidden imports
+- direction from UI / page / component / hook / store / adapter / request / shared
+- cycle risks found or ruled out
+- public APIs exposed by this delivery unit
+- private symbols that must not become cross-module dependencies
+
+### `extension seams and rejected future-proofing`
+
+Document:
+
+- real variation axes approved by source or code facts
+- chosen extension seam, if any
+- rejected speculative seams, registries, factories, managers, strategy layers, or plugin-like designs
+- signals that would justify adding or removing the seam later
+
+### `complexity budget`
+
+Document:
+
+- max new files / modules justified by this delivery unit
+- max new public APIs
+- allowed indirection depth
+- expected function / component responsibility boundaries
+- reactive fan-out and subscription / watcher limits
+- migration scope and files that must stay out of scope
+- simplification plan if the budget is exceeded
+
+### `migration, compatibility, and cleanup design`
+
+Required when the design creates a temporary path, dual path, compatibility adapter, fallback, feature flag, or staged migration.
+
+Document:
+
+- owner of the temporary path
+- cleanup trigger
+- rollback behavior
+- verification proving both old and new paths are safe during migration
+- stale-code detection for follow-up cleanup
 
 ### `reuse candidate inventory`
 

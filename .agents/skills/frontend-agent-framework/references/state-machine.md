@@ -13,8 +13,8 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 - requirement-analysis
 - requirement-splitting
 - page-design
-- architecture-design
 - spec
+- architecture-design
 - plan
 - execute
 - verify
@@ -40,8 +40,9 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 
 - requirement-analysis artifact before `requirement-splitting` for PRD-driven requests
 - page design artifact for the active delivery unit before `spec` when that delivery unit is page-oriented
-- architecture design artifact for the active delivery unit before `spec` when that delivery unit is code-architecture-sensitive
-- requirement-splitting artifacts before `page-design`, `architecture-design`, or `spec` for PRD-driven requests
+- framework-approved active-delivery-unit spec before `architecture-design` when that delivery unit is code-architecture-sensitive
+- architecture design artifact for the active delivery unit before `plan` when that delivery unit is code-architecture-sensitive
+- requirement-splitting artifacts before `page-design`, `spec`, `architecture-design`, or `plan` for PRD-driven requests
 - raw snapshot plus Markdown-normalized snapshot before `spec` for every requirement-splitting module that required Markdown normalization
 - framework-approved active-delivery-unit spec before `plan`
 - framework-approved active-delivery-unit plan before `execute`
@@ -55,15 +56,15 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 | --- | --- | --- |
 | Stage exit criteria satisfied and next gate satisfied | advance stage | enter the next lifecycle stage |
 | PRD-driven request has no requirement-analysis artifact yet | dispatch stage | enter `requirement-analysis` after `intake` and before `requirement-splitting` |
-| PRD-driven request has no requirement-splitting artifacts yet | dispatch stage | enter `requirement-splitting` before `page-design`, `architecture-design`, or `spec` |
+| PRD-driven request has no requirement-splitting artifacts yet | dispatch stage | enter `requirement-splitting` before `page-design`, `spec`, `architecture-design`, or `plan` |
 | PRD-driven request has a normalized module missing either raw or normalized companion snapshot | recover gate | stay before `spec`, restore the missing companion artifact, then re-check the gate |
 | Verify or review finds requirement mismatch recoverable from approved source | re-enter spec | repair spec / plan alignment, then continue the same lifecycle run |
 | Verify or review finds a plan gap that makes safe execution require guessing | re-enter plan | repair execute-ready plan, then continue the same lifecycle run |
-| Verify or review finds an architecture gap or wrong abstraction | re-enter architecture-design | repair structure decisions, then continue `architecture-design -> spec -> plan -> execute` |
+| Verify or review finds an architecture gap or wrong abstraction | re-enter architecture-design | repair structure decisions, then continue `architecture-design -> plan -> execute`; if behavior/spec meaning changes, re-enter `spec` first |
 | Verify or review finds logic, syntax/type, runtime, code organization, maintainability, or technical-debt blockers recoverable under approved artifacts | re-enter execute | fix the blocker, then rerun `execute -> verify -> review` |
 | Review passes but self-healing loop assessment is missing or has unresolved blockers | recover gate | stay before completion, write or repair the self-healing audit, then route to the owning re-entry stage |
 | Self-healing iteration exceeds `7` for the active delivery unit | block | set `loop.state=blocked`, record attempts, stages tried, evidence, and missing input |
-| Same blocker fails twice in the same owning stage | escalate gate | route to the next owning design stage: `execute -> plan -> spec -> architecture-design` as applicable |
+| Same blocker fails twice in the same owning stage | escalate gate | route to the owning upstream stage as applicable: usually `plan`, structurally `architecture-design`, behavior-contractually `spec` |
 | Same blocker fails three times total | block | set `loop.state=blocked`, record blocker identity, attempts, and exact unblock condition |
 | Self-healing iteration produced no new evidence, no repair, and no narrower diagnosis | block | set `loop.state=blocked` for no progress |
 | Current split module passes `review`, self-healing assessment passes, and pending split modules remain | advance stage | mark the current module completed, update module queues, promote the next pending module to `current_module_id`, and enter its first required downstream stage |
@@ -114,7 +115,7 @@ For direct-change, bugfix, and other non-split requests, stages after intake app
 - Architecture gap found during verify or review: back to `architecture-design` with `reentry_reason=architecture_design_invalidated`
 - Same blocker fails twice in `execute`: escalate to `plan`, `spec`, or `architecture-design` based on the missing decision or structural cause
 - Same blocker fails three times total, or self-healing exceeds 7 iterations, or no progress is made: set `loop.state=blocked`
-- `execute -> architecture-design -> spec -> plan -> execute` repeats until architecture design is stable against actual code constraints or a real blocking gate is reached
+- `execute -> architecture-design -> plan -> execute` repeats until architecture design is stable against actual code constraints or a real blocking gate is reached; if the architecture repair changes behavior, scope, acceptance criteria, or source-grounded spec meaning, route through `spec` before `architecture-design`
 - `execute -> verify -> review -> owning re-entry stage -> execute -> verify -> review` repeats until self-healing assessment passes or a real blocking gate is reached
 - These rollback paths are same-run loop continuations unless a real blocking gate requires waiting.
 

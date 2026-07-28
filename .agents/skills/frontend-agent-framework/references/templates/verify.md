@@ -20,6 +20,7 @@ Required top-level sections:
 - source grounding compliance
 - design-pattern compliance
 - expert frontend engineering compliance
+- frontend architecture quality compliance
 - architecture reuse compliance
 - production code quality compliance
 - human review readiness compliance
@@ -152,6 +153,21 @@ Required fields for each acceptance item:
 - performance and rendering boundary checks
 - evolution safety checks for migration, compatibility, rollback, cleanup trigger, or dual-path behavior when applicable
 - testability and diagnostic evidence
+- follow-up if failed
+
+`frontend architecture quality compliance` is required when an architecture-design artifact exists, or when scoped work changes module boundaries, ownership, state/data topology, dependency direction, extension seams, migration paths, public APIs, or frontend architecture. It must include:
+
+- result (`pass` or `fail`)
+- architecture decision ids checked
+- business capability owner and module boundary checks
+- ownership map checks for page orchestration, business rules, form model, view model, request transport, adapter normalization, server/client/route state, permissions, and side effects
+- state topology checks for writable state, derived state, async state, cleanup, cancellation, stale response handling, and synchronization
+- data lifecycle checks from DTO -> adapter / mapper -> view model / domain model -> form model / props -> payload
+- dependency rule matrix checks for allowed imports, forbidden imports, public APIs, private symbols, and cycles
+- extension seams and rejected future-proofing checked against real variation axes
+- complexity budget checks for file count, public APIs, indirection depth, reactive fan-out, and migration scope
+- migration, compatibility, fallback, feature flag, or dual-path owner and cleanup trigger checks
+- architecture boundary verification evidence beyond a manual happy path
 - follow-up if failed
 
 `functional-programming compliance` is required when the scoped work includes business rules, validation, data transformations, payload construction, state derivation, adapter / mapper normalization, or side-effect orchestration. It must include:

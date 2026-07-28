@@ -14,6 +14,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 
 - 当前交付单元的 `spec/spec.md`
 - 当前交付单元的 `spec/clarifications.md`
+- 当前交付单元的 `design/architecture-design.md`（架构敏感交付单元必需）
 - `docs/requests/<request-id>/requirements/requirement-map.md`（如存在）
 - `docs/requests/<request-id>/state.json`
 - `docs/requests/<request-id>/requirements/modules/<current-module-id>.md`（如存在）
@@ -30,6 +31,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - `docs/requests/<request-id>/state.json`
    - 当前交付单元的 `spec/spec.md`
    - 当前交付单元的 `spec/clarifications.md`
+   - 当前交付单元的 `design/architecture-design.md`（如存在或当前交付单元 code-architecture-sensitive）
    - `docs/requests/<request-id>/requirements/requirement-map.md`（如存在）
    - `docs/requests/<request-id>/requirements/modules/<current-module-id>.md`（如存在）
    - `docs/requests/<request-id>/artifacts/code-context.md`（如存在）
@@ -41,17 +43,20 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 2. 进入本阶段前，要求当前交付单元 spec 已通过 framework 自动审批：
    - 拆分 PRD 模块：`state.json.module_flow.modules.<current-module-id>.approvals.spec_approved=true`
    - direct-change、bugfix 或非拆分请求：`state.json.approvals.spec_approved=true`
+   如果当前交付单元 code-architecture-sensitive 或 spec 记录了 `architecture-design` 路由信号，还要求当前交付单元 `design/architecture-design.md` 已存在且通过 architecture-design 阶段验收；缺失时必须回退到 `architecture-design`，不能直接规划实现。
 3. 产出：
    - 当前交付单元的 `plan/plan.md`
    - 当前交付单元的 `plan/task-board.md`
 4. 默认使用中文写计划工件。
    - 若 `state.json.speed_profile` 为 `S0` / `S1`，使用 compact plan：保留必需章节与适用合同，不适用章节一行说明；任务数量保持最少，避免为单路径小改制造多任务、多流程图和重复政策复述。
 5. 所有任务都必须回溯到已通过 framework 自动审批的 spec。
+   如存在 architecture-design，所有结构、文件、owner、依赖、复用、pattern、state/data topology、complexity budget 和 cleanup trigger 任务还必须回溯到 architecture-design。
 6. 每个任务必须带 source-grounding 标签与 spec 来源引用；没有来源锚定的内容不得进入 `plan/plan.md` 或 `plan/task-board.md`。
 7. 保持 spec 颗粒度：
    - `plan` 必须沿用 spec 的 function-complete behavior granularity
    - 不能用 plan 私自补产品行为
    - 若 spec 太粗，必须回退到 spec
+   - 若 architecture-design 与 spec 的行为、scope、acceptance criteria、字段语义、权限语义或 API 语义冲突，必须回退到 `spec` 或 `architecture-design` 修复，不能由 plan 自行二选一
 8. 先把业务功能需求点和业务逻辑拆到 `execute` 无需猜测的粒度，再拆代码任务：
    - 每个业务功能点写清业务目标、角色、业务对象、触发入口、前置条件、成功结果、失败结果和验收标准
    - 每个业务术语、状态、类型、枚举、动作、权限、角色、字段、金额、时间、阈值、开关都必须定义语义
@@ -167,7 +172,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - render scope、大列表、昂贵派生、bundle、响应式 fan-out
    - migration、兼容边界、回滚面、清理触发器、双路径 owner
    - 测试与诊断证据
-29. 如 spec 或 architecture-design 包含复用候选，计划必须把 architecture reuse 决策拆成执行任务：
+29. 如 spec 或 architecture-design 包含复用候选，计划必须把 architecture reuse 决策拆成执行任务；最终抽取 / 复用 / 保持分离 / 暂缓口径以 architecture-design 为准：
    - 抽取或复用已有公共函数 / hook / mapper / adapter
    - 对每个候选承接 Anti-DRY 矩阵结论：业务语义、分层、真实生产使用点数量、变化稳定性、变因数量
    - 承接共性分类：技术/基础设施、业务/领域、UI/设计系统、配置/常量
@@ -179,7 +184,15 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 为共享逻辑补行为等价验证
    - 对保持分离或暂缓项写清真实语义差异、分层差异、不足三处稳定生产使用、变化点不确定、变因过多、依赖风险或范围边界
    不能把“不同模块”作为不抽取的唯一理由，不能把“两处相似代码”作为必须抽取的理由，不能让 execute 自行决定是否抽取。
-30. 把 business function / business logic details、self-healing loop plan、clean-code guardrails、plan executable contract、code-review checklist contract、human-review-readiness constraints、expert frontend engineering constraints、production-code-quality constraints、architecture reuse decisions、functional-programming boundaries、pattern decisions、side-effect boundaries、request-layer ownership 写进计划。
+30. 如 spec 或 architecture-design 包含 frontend architecture quality constraints，计划必须把架构质量拆成执行和验证任务；最终 owner、依赖方向、状态拓扑、数据生命周期、扩展缝和复杂度预算以 architecture-design 为准：
+   - ownership map：page orchestration、business rules、form model、view model、request、adapter、state、permission、side-effect owner
+   - state topology：writable state、derived state、async state、cleanup、cancellation、stale response、synchronization
+   - data lifecycle：DTO -> adapter / mapper -> view model / domain model -> form model / props -> payload
+   - dependency rule matrix：allowed imports、forbidden imports、public APIs、private symbols、cycle check
+   - extension seams、rejected future-proofing、complexity budget、migration cleanup trigger
+   - `frontend architecture quality compliance` 验证证据
+   不能把这些架构决策留给 execute 自行判断。
+31. 把 business function / business logic details、self-healing loop plan、clean-code guardrails、plan executable contract、code-review checklist contract、human-review-readiness constraints、expert frontend engineering constraints、frontend architecture quality constraints、production-code-quality constraints、architecture reuse decisions、functional-programming boundaries、pattern decisions、side-effect boundaries、request-layer ownership 写进计划。
    - 每个任务都必须承接 spec 的 pattern-fit decision；若任务内新增了选择、适配、创建、编排、副作用协调、状态分支、树处理、访问控制或横切关注点，必须再次确认是否仍适合 direct code。
    - 计划中必须明确 pattern depth level，以及选用 `direct code` / `reuse existing pattern` / `adapt lightweight pattern` / `introduce pattern` 的执行方式。
    - 计划中必须明确前端语法实现形态：function、typed record、discriminated union、object map、hook / composable、component boundary、store action、request module、adapter / mapper、higher-order function，或有批准理由的 class。
@@ -189,30 +202,30 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 不能把 pattern fit 留给 execute 现场判断。
    - 必须写清 execute 后的 `verify -> review -> owning re-entry stage -> execute` 自愈闭环、缺陷分类、自动回流目标、bounded-loop 上限、no-progress 停止条件、复查证据和 completion 条件；不能把 bug 发现责任留给用户。
    - 对每个计划新增的 helper、hook、mapper、adapter、constant group 或 utility file，写明真实生产调用方数量和 locality decision。
-   - 若只有一个真实生产调用方，默认规划为 owning page / component / hook 内的 local helper；只有 spec 已批准明确边界理由时，才允许规划新独立文件。
+   - 若只有一个真实生产调用方，默认规划为 owning page / component / hook 内的 local helper；只有 spec 或 architecture-design 已批准明确边界理由时，才允许规划新独立文件。
    - 不能把“让页面文件短一点”“纯函数应该外置”“以后可能复用”写成新文件理由。
-31. 既有代码影响面较大时，优先用 code graph 明确 impact scope，并更新 `artifacts/code-context.md`。
-32. 按 `speed_profile` 选择上下文与验证范围：
+32. 既有代码影响面较大时，优先用 code graph 明确 impact scope，并更新 `artifacts/code-context.md`。
+33. 按 `speed_profile` 选择上下文与验证范围：
    - `S0` / `S1` 默认使用目标文件、直接 import / caller、相关测试和必要合同来源的窄闭包
    - `S2` / `S3` 才扩大到完整功能链、跨模块复用扫描、code graph 或更全面验证
    - 发现 API、状态、权限、adapter、共享逻辑或删除闭包风险扩大时，先升级 profile，再补计划
-33. 区分串行任务与可并行任务，仅在确实值得时建议 workflow-style parallel execution。
-34. 如果请求本质是主动式 workflow，写清 trigger / context / observation points / handoff。
-35. 当前交付单元 `plan/plan.md` 必须使用利于人眼快速扫描的结构：
+34. 区分串行任务与可并行任务，仅在确实值得时建议 workflow-style parallel execution。
+35. 如果请求本质是主动式 workflow，写清 trigger / context / observation points / handoff。
+36. 当前交付单元 `plan/plan.md` 必须使用利于人眼快速扫描的结构：
    - 先给全局摘要
    - 再按任务分节
    - 每个任务都用固定小节展示目标、范围、前置条件、交互、状态、风险、测试
    - 避免输出大段连续散文
-36. 每个任务都必须附一个流程图，默认使用 Mermaid，至少覆盖：
+37. 每个任务都必须附一个流程图，默认使用 Mermaid，至少覆盖：
    - 起点
    - 关键步骤
    - 分支判断
    - 成功出口
    - 失败/回退出口
-37. 如果任务很小，也不能省略流程图；可以使用最小闭环流程图，但不能缺失。
-38. 保留 `state.json.loop`，不重置、不改写。
-39. 本阶段不写实现代码。
-40. 完成后执行 framework 自动审批检查，只有在 plan 满足 framework-approved spec、模板、政策、source grounding、业务功能需求点与业务逻辑明细、plan-executable-contract、expert-frontend-engineering、production-code-quality、code-review checklist contract、human-review-readiness、architecture reuse、workflow-efficiency、任务完整性、验证策略、影响面、前置确认口径和状态机门禁时，才设置审批并切到 `stage=execute`；不得请求用户审批：
+38. 如果任务很小，也不能省略流程图；可以使用最小闭环流程图，但不能缺失。
+39. 保留 `state.json.loop`，不重置、不改写。
+40. 本阶段不写实现代码。
+41. 完成后执行 framework 自动审批检查，只有在 plan 满足 framework-approved spec、模板、政策、source grounding、业务功能需求点与业务逻辑明细、plan-executable-contract、expert-frontend-engineering、frontend architecture quality、production-code-quality、code-review checklist contract、human-review-readiness、architecture reuse、workflow-efficiency、任务完整性、验证策略、影响面、前置确认口径和状态机门禁时，才设置审批并切到 `stage=execute`；不得请求用户审批：
    - 拆分 PRD 模块：`state.json.module_flow.modules.<current-module-id>.approvals.plan_approved=true`
    - direct-change、bugfix 或非拆分请求：`state.json.approvals.plan_approved=true`
 
@@ -243,6 +256,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
   - production-code-quality 执行与验证任务（如适用）
   - code-review checklist contract（生产代码改动适用）
   - human-review-readiness 执行与验证任务（代码改动适用）
+  - frontend architecture quality 执行与验证任务（如适用）
   - architecture reuse / shared extraction 任务（如适用）
   - Tailwind CSS-style styling 约束（如适用）
   - trigger / context / handoff 规划（如适用）
@@ -285,7 +299,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - 如涉及样式变更，计划已拆出 Tailwind CSS-style utility class、class 值长度、禁止隐藏过长 class 字符串的执行和验证任务。
 - 串行与可并行任务已区分。
 - 主动式 workflow 的 trigger / context / observation / handoff 已写清（如适用）。
-- framework 已自动审批 plan，并记录其满足 framework-approved spec、模板、政策、source grounding、plan-executable-contract、code-review checklist contract、architecture reuse、任务完整性、验证策略、影响面、前置确认口径和状态机门禁。
+- framework 已自动审批 plan，并记录其满足 framework-approved spec、architecture-design（如适用）、模板、政策、source grounding、plan-executable-contract、code-review checklist contract、architecture reuse、任务完整性、验证策略、影响面、前置确认口径和状态机门禁。
 - 拆分 PRD 模块已设置 `state.json.module_flow.modules.<current-module-id>.approvals.plan_approved=true`；direct-change、bugfix 或非拆分请求已设置 `state.json.approvals.plan_approved=true`。
 - `state.json.stage=execute`，且保留原有 `loop`。
 
@@ -296,6 +310,8 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - 不能创建没有来源锚定的任务。
 - 不能审批业务功能需求点或业务逻辑不完整的 plan；任何需要 execute 猜测业务规则、条件分支、字段语义、状态流转、权限 / 可见性、校验口径或错误文案的计划都必须回退修正。
 - 不能审批只给方向、不足以直接执行的 plan；任何需要 execute 猜测文件、符号、字段、接口、状态、步骤、异常分支、清理对象或验证命令的计划都必须回退修正。
+- 不能在架构敏感交付单元缺少 `design/architecture-design.md` 时审批 plan。
+- 不能让 plan 覆盖、降级或绕过 architecture-design 的 owner、依赖方向、复用、state/data topology、extension seam、complexity budget 或 cleanup trigger 决策。
 - 未通过 framework 自动审批检查时不能进入 execution。
 - 不能把样例计划当捷径直接套用。
 - 对可测试行为，不能把测试设计拖到实现之后。

@@ -28,9 +28,11 @@
 - 局部性与文件抽取决策
 - Vue 组件抽取决策（如适用）
 - 前端专家级工程约束（如适用）
+- 前端架构质量约束（如适用）
 - 生产代码质量约束（如适用）
 - 代码评审预检合同（生产代码改动适用）
 - 人工评审可通过性约束（代码改动适用）
+- 前端架构质量计划（如适用）
 - 架构复用与公共逻辑抽取（如适用）
 - 函数式编程约束（如适用）
 - Tailwind 样式约束（如适用）
@@ -421,6 +423,22 @@ plan 必须证明 execute 可以直接按计划实施，不需要补猜。至少
 - 性能与渲染边界：render scope、大列表策略、昂贵派生、bundle 影响、响应式 fan-out 风险
 - 演进安全：扩展缝、兼容边界、feature flag / migration 需要、回滚面、清理触发器
 - 可测试与可诊断证据：纯逻辑、组件交互、集成缝、错误上下文、验证证据
+
+### `前端架构质量计划`
+
+当 spec 或 architecture-design 包含 frontend architecture quality constraints 时，至少写清：
+
+- architecture decision ids 对应的执行任务
+- ownership map 落地任务：page orchestration、business rules、form model、view model、request、adapter、state、permission、side-effect owner
+- state topology 落地任务：writable state、derived state、async state、cleanup、cancellation、stale response、synchronization
+- data lifecycle 落地任务：DTO -> adapter / mapper -> view model / domain model -> form model / props -> payload
+- dependency rule matrix 落地任务：allowed imports、forbidden imports、public APIs、private symbols、cycle check
+- extension seams / rejected future-proofing 的执行边界
+- complexity budget 检查任务：新增文件、公开 API、间接层级、响应式 fan-out、迁移范围
+- migration / compatibility / fallback cleanup trigger 的执行与验证任务
+- `frontend architecture quality compliance` 验证命令、代码检查或手工证据
+
+禁止把 ownership、state/data topology、dependency matrix、extension seam、complexity budget 留给 execute 自行判断。
 
 ### `架构复用与公共逻辑抽取`
 

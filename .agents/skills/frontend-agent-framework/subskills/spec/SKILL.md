@@ -19,7 +19,6 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 - `docs/requests/<request-id>/requirements/modules/<current-module-id>.md`（PRD 拆分需求必需）
 - `docs/requests/<request-id>/artifacts/code-context.md`（如需要结构分析）
 - 当前交付单元的 `design/page-design.md`（如存在 page-design 阶段）
-- 当前交付单元的 `design/architecture-design.md`（如存在 architecture-design 阶段）
 
 当前交付单元路径规则：
 
@@ -36,13 +35,12 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - `docs/requests/<request-id>/requirements/modules/<current-module-id>.md`（如存在）
    - `docs/requests/<request-id>/artifacts/code-context.md`（如存在）
    - 当前交付单元的 `design/page-design.md`（如存在）
-   - 当前交付单元的 `design/architecture-design.md`（如存在）
    - `../../references/state-machine.md`
    - `../../references/templates/spec.md`
    - `../../references/templates/code-context.md`
    - `../../references/policies/policy-index.md`
    - 按 `policy-index.md` 的 `spec` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `source-grounding.md`、`spec-constraints.md`、`design-patterns.md`、`doc-writing.md`；如需要选择 compact artifact 或 context breadth，读取 `workflow-efficiency.md`
-2. 先消费 intake 工件；对 PRD 驱动拆分需求，必须先消费 `requirements/requirement-map.md` 与当前模块工件；如果存在当前交付单元的 `page-design` 或 `architecture-design`，则再把它们视为上游输入。
+2. 先消费 intake 工件；对 PRD 驱动拆分需求，必须先消费 `requirements/requirement-map.md` 与当前模块工件；如果存在当前交付单元的 `page-design`，则把它视为上游输入。`spec` 不消费 `architecture-design` 作为前置输入；代码架构设计在 framework-approved spec 之后执行。
 3. 把 `artifacts/prd-snapshot.md` 当作结构化抽取来使用；如果它或 requirement-splitting 工件比原始需求源更薄，必须回看原始 PRD/稳定引用。
 4. 产出：
    - 当前交付单元的 `spec/spec.md`
@@ -74,7 +72,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - acceptable approaches
    - verification / review checks
    不能把“后续实现自己理解用户意图”作为策略。
-14. 把可维护性、抽象边界、side effect、duplication ownership、命名、函数式边界、生产代码质量边界与模式决策写成 spec constraints，而不是留给下游凭感觉判断。
+14. 把可维护性、抽象边界候选、side effect、duplication ownership signals、命名、函数式边界、生产代码质量边界与模式决策写成 spec constraints，而不是留给下游凭感觉判断。
    - 每个交付单元都必须做 pattern-fit evaluation，不因需求小、局部修改或 bugfix 而跳过。
    - 必须检查 selection / adaptation / creation / sequencing / side-effect coordination / state-dependent behavior / tree handling / access control / cross-cutting concern 等候选信号。
    - 必须选择 `direct code` / `reuse existing pattern` / `adapt lightweight pattern` / `introduce pattern` 之一。
@@ -115,23 +113,27 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - 哪些副作用只能出现在 request layer、event handler、store action、command function 或 lifecycle boundary
    - 哪些数据语义归一必须在 adapter / mapper / `fromDetail`，不能落在 computed / watch / template fallback
    - 是否明确拒绝引入函数式工具库或过度抽象
-19. 如 scoped work 触碰业务规则、校验、筛选排序、option 构造、权限判断、payload 构造、状态派生、状态映射、adapter / mapper、view-model 构造或 helper 逻辑，spec 必须记录 architecture reuse and shared ownership constraints：
+19. 如 scoped work 触碰业务规则、校验、筛选排序、option 构造、权限判断、payload 构造、状态派生、状态映射、adapter / mapper、view-model 构造或 helper 逻辑，spec 必须记录 architecture reuse and shared ownership signals：
    - 已发现的等价生产逻辑位置与调用方
    - Anti-DRY 矩阵结论：业务语义、分层、真实生产使用点数量、变化稳定性、变因数量
-   - 抽取 / 复用 / 保持分离 / 暂缓决策
-   - 共性分类：技术/基础设施、业务/领域、UI/设计系统、配置/常量
-   - 公共 owner、依赖方向、公开 API、输入输出、类型来源、依赖注入 / 策略边界和副作用边界
-   - 需要迁移的生产调用方、测试与 mock
-   - 新晋升 shared API 的 JSDoc `@see` / `@example` traceability 要求
-   - 行为等价验证要求
+   - 需要交给 `architecture-design` 决定的抽取 / 复用 / 保持分离 / 暂缓问题
+   - 初步共性分类候选：技术/基础设施、业务/领域、UI/设计系统、配置/常量
+   - 可能的公共 owner、依赖方向、公开 API、输入输出、类型来源、依赖注入 / 策略边界和副作用边界
+   - 可能需要迁移的生产调用方、测试与 mock
+   - 新晋升 shared API 的 JSDoc `@see` / `@example` traceability 要求候选
+   - 行为等价验证要求候选
    - 单调用方候选的就近放置决策；若仍抽到单独文件，必须记录非复用型边界理由和为什么 same-file local helper 更差
-   如果存在重复语义逻辑但没有 architecture-design 工件，必须回退到 `architecture-design`；不能在 spec 阶段自行略过。
+   如果存在重复语义逻辑，spec 必须标记 `architecture-design_required=true` 或等价架构路由信号；不能在 spec 阶段自行做最终架构决策，也不能略过后续 `architecture-design`。
 20. 如涉及新增或修改样式，spec 必须记录 Tailwind CSS-style utility class 约束：
    - authored styling 只能使用 Tailwind CSS-style utilities
    - `class` / `className` / class binding 值必须保持可在模板内直接审查，超过项目 formatter 正常行宽或需要多行包裹即视为过长
    - 不允许用常量、map、computed、helper 或 import 变量隐藏过长 class 值
    - 条件 class binding 只能承载小型状态切换，不能承载大段基础样式
-21. 如果存在当前交付单元 `architecture-design`，spec 必须承接其中的模块边界、文件结构、依赖方向、函数分层、数据结构、类型策略、复用候选和公共抽象决策，不能在 spec 阶段重新发明、悄悄改写或降级为局部复制。
+21. 如果 scoped work 是代码架构敏感型，spec 必须记录 `architecture-design` 路由信号和设计输入边界：
+   - 哪些业务行为、字段语义、API / DTO、状态流、权限、校验、adapter / mapper、复用候选或设计模式信号需要后续架构设计。
+   - 哪些内容是已确认行为合同，后续 `architecture-design` 不得改变。
+   - 哪些结构问题必须由 `architecture-design` 决定：业务能力边界、ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget、migration cleanup triggers、reuse candidate decisions。
+   - 如果后续架构设计发现需要改变行为、scope、acceptance criteria 或 source-grounded spec meaning，必须回退到 `spec`，不能在 `architecture-design` 里直接改业务语义。
 22. 如果 scoped work 是从 0 开始搭建项目、应用、包或前端业务面，必须在 spec 中明确脚手架或 starter 决策：
    - 优先判断是否存在合适的同类型项目脚手架
    - 有可复用脚手架时，默认复用并写明来源
@@ -154,9 +156,11 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - 优先用 code graph 识别真实边界、依赖方向和 impact scope
    - 如结构理解加深，更新 `artifacts/code-context.md`
 26. 不写实现代码。
-27. 完成后执行框架自动审批检查，只有在 spec 满足模板、政策、source grounding、source traceability、当前交付单元范围、已确认需求口径、专家级前端工程约束、生产代码质量约束、人工评审可通过性约束、架构复用决策和状态机门禁时，才设置审批并切到 `stage=plan`；不得请求用户审批：
+27. 完成后执行框架自动审批检查，只有在 spec 满足模板、政策、source grounding、source traceability、当前交付单元范围、已确认需求口径、专家级前端工程约束、生产代码质量约束、人工评审可通过性约束、架构敏感路由信号和状态机门禁时，才设置审批；不得请求用户审批。审批后根据当前交付单元是否 code-architecture-sensitive 切换阶段：
    - 拆分 PRD 模块：`state.json.module_flow.modules.<current-module-id>.approvals.spec_approved=true`
    - direct-change、bugfix 或非拆分请求：`state.json.approvals.spec_approved=true`
+   - 如当前交付单元需要 `architecture-design`：`state.json.stage=architecture-design`
+   - 如当前交付单元不需要 `architecture-design`：`state.json.stage=plan`
 
 ## 输出格式
 
@@ -175,7 +179,8 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
   - production code quality constraints
   - human review readiness constraints
   - functional-programming constraints
-  - architecture reuse and shared ownership constraints
+  - architecture reuse and shared ownership signals
+  - frontend architecture quality routing inputs
   - design constraints
   - frontend styling constraints
   - pattern decision
@@ -197,7 +202,8 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 - 如添加或修改生产代码，spec 已记录 type-first、fail-fast、strict null、naming、no magic variables、maintainability-first、pure functions over classes、boundary UI states 约束。
 - 如修改生产代码、测试、mock、契约或生成类型可见文件，spec 已记录 human review readiness constraints，包括 diff scope、局部惯例、禁止无关改动和 reviewer-ready evidence。
 - 如新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，spec 已记录 expert frontend engineering constraints。
-- spec 已记录架构复用候选、公共 owner、抽取 / 复用 / 保持分离 / 暂缓决策，以及行为等价验证要求（如适用）。
+- spec 已记录架构复用候选、可能公共 owner、待 `architecture-design` 决策的问题，以及行为等价验证候选要求（如适用）。
+- 如存在架构敏感变更，spec 已记录 frontend architecture quality routing inputs，并能驱动后续 `architecture-design`。
 - spec 已记录 Anti-DRY 矩阵、共性分类、依赖注入 / 策略边界、反模式红线和 JSDoc traceability 要求（如适用）。
 - spec 已记录纯函数边界、不可变输入、副作用归属、adapter / mapper / fromDetail 归一边界（如适用）。
 - 如涉及样式变更，spec 已记录 Tailwind CSS-style utility class、class 值长度、禁止隐藏过长 class 字符串的约束。
@@ -209,12 +215,12 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 - 若上游已有显式字段/列/交互/状态/流程要求，spec 已完整带下。
 - 若存在 requirement-splitting 工件，当前模块 spec 已完整承接当前模块显式行为约束。
 - 若上游包含前端 / 服务端职责拆分，spec 已承接该边界，且没有把服务端职责写成前端实现任务。
-- 若存在 architecture-design 工件，当前交付单元 spec 已完整承接当前交付单元代码架构决策。
+- 若当前交付单元需要 architecture-design，spec 已明确切到 `stage=architecture-design`；若不需要，已明确切到 `stage=plan`。
 - 若存在重复语义逻辑，spec 没有把抽取或复用决策留给 plan / execute 自行判断。
 - 若 scoped work 为 greenfield，spec 已明确脚手架或 starter 决策及允许偏离范围。
 - framework 已自动审批 spec，并记录其满足模板、政策、source grounding、source traceability、范围、需求口径和状态机门禁。
 - 拆分 PRD 模块已设置 `state.json.module_flow.modules.<current-module-id>.approvals.spec_approved=true`；direct-change、bugfix 或非拆分请求已设置 `state.json.approvals.spec_approved=true`。
-- `state.json.stage=plan`，且保留原有 `loop`。
+- `state.json.stage=architecture-design`（架构敏感时）或 `state.json.stage=plan`（非架构敏感时），且保留原有 `loop`。
 
 ## 安全边界
 
@@ -231,7 +237,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 - 不能绕过 requirement-splitting 工件重新凭印象组织模块范围。
 - 不能绕过 requirement-analysis / requirement-splitting 中确认的前端 / 服务端职责拆分。
 - 不能把服务端字段生产、权限校验、持久化、状态流转、审计、异步任务或同步职责伪装成前端可独立完成的 spec。
-- 不能把重大抽象/协作问题留给下游自己决定。
+- 不能把重大抽象/协作问题留给 `plan` 或 `execute` 自己决定；必须通过 `architecture-design` 路由信号交给下一阶段。
 - 不能把关键 responsibility / side-effect / duplication / readability 约束留空。
 - 不能因为是小需求、局部修改或 bugfix 就跳过 pattern-fit evaluation。
 - 不能只写“无需模式”而不说明 direct code 为什么是最轻合适解；也不能为了证明考虑过模式而机械枚举所有未触发模式。
@@ -240,7 +246,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 - 不能把类型契约、fail-fast、严格空值、命名、配置常量归属、性能取舍或边界 UI 状态留给 plan / execute 自行判断。
 - 不能把人工评审可通过性留给 execute 自行补救；代码改动必须在 spec 明确 diff scope、局部惯例、证据要求和禁止无关改动边界。
 - 不能把用户旅程、状态所有权、数据生命周期、异步竞态、交互韧性、性能边界、演进安全或可测试证据留给 plan / execute 自行判断。
-- 不能把跨模块重复语义逻辑留给 plan 或 execute 自行决定是否抽取。
-- 不能把 Anti-DRY 抽象矩阵、共性分类、依赖倒置策略或错误抽象红线留给 plan / execute 自行判断。
+- 不能把跨模块重复语义逻辑留给 plan 或 execute 自行决定是否抽取；spec 必须触发后续 `architecture-design`。
+- 不能把 Anti-DRY 抽象矩阵、共性分类、依赖倒置策略或错误抽象红线留给 plan / execute 自行判断；它们属于后续 `architecture-design` 的最终决策输入。
 - 不能把纯函数边界、数据不可变性、副作用归属或语义归一位置留给下游自己猜。
 - 不能把样式实现方式、class 值长度治理或禁止隐藏过长 class 字符串的规则留给下游自己决定。

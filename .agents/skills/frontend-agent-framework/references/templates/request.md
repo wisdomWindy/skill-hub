@@ -68,7 +68,7 @@ Required shape:
 ```
 
 For PRD-driven requests, initialize `stage` to `requirement-analysis`.
-For direct-change requests normalized through `intake`, initialize `stage` to the first request-level downstream stage: `page-design` when page design is required, `architecture-design` when code architecture design is required, otherwise `spec`.
+For direct-change requests normalized through `intake`, initialize `stage` to the first request-level downstream stage: `page-design` when page design is required, otherwise `spec`. Code architecture design, when required, runs after framework-approved `spec` and before `plan`.
 For bugfix requests normalized through `bugfix-intake`, initialize `stage` to `spec` unless the main skill explicitly routes the defect through requirement splitting.
 Before `requirement-analysis` finishes, no requirement-analysis artifact is assumed.
 Before `requirement-splitting` finishes, `module_flow` may be `null`.
@@ -230,7 +230,7 @@ Requirements:
 - preserve source wording for each module snapshot instead of paraphrasing away explicit detail
 - for every split module, point back to the matching source section or excerpt anchor
 - explicitly mark whether the module requires page design before spec
-- explicitly mark whether the module requires architecture design before spec
+- explicitly mark whether the module requires architecture design after spec and before plan
 - define the sequential downstream execution order that the main skill must follow
 - identify upstream details that must be carried into `spec` without loss, including fields, columns, displays, interactions, validations, and state rules
 

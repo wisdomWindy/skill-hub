@@ -52,7 +52,8 @@ description: Stage subskill for intake. Create the request workspace from a PRD-
    对 `S0` / `S1` 记录 compact artifact 与 scoped context；若发现风险扩大，后续阶段必须升级 profile。
 12. 初始化 `state.json.loop`，并把 `stage` 设为：
    - PRD 驱动需求：`requirement-analysis`
-   - 直接变更请求：若页面布局、样式或交互结构是主要工作则为 `page-design`；否则若代码结构、文件关系、函数结构、数据结构或类型策略是主要工作则为 `architecture-design`；否则为 `spec`
+   - 直接变更请求：若页面布局、样式或交互结构是主要工作则为 `page-design`；否则为 `spec`
+   - 对直接变更请求，代码结构、文件关系、函数结构、数据结构或类型策略是否重要，只记录为 `architecture_design_required` / 架构路由信号；必须等 framework-approved `spec` 形成行为合同后，再进入 `architecture-design`
 13. 对 PRD 驱动需求，将 `state.json.module_flow` 初始化为 `null`；先由 `requirement-analysis` 固化范围、风险与拆分依据，再由 `requirement-splitting` 负责补全顺序执行队列。
 14. 对直接变更请求，将 `state.json.module_flow` 初始化为 `null`，并在 `request.md` 和 `artifacts/prd-snapshot.md` 中记录为什么该请求不需要 PRD-only requirement-analysis / requirement-splitting。
 15. 参考样例 `docs/requests/prd-material-delivery-config-center/` 时，只复用结构和质量基线：
@@ -85,7 +86,7 @@ description: Stage subskill for intake. Create the request workspace from a PRD-
 - 直接变更请求没有把仓库相邻行为、样例内容或常规做法扩展成本次范围。
 - `state.json` 已初始化完成，且：
   - PRD 驱动需求进入 `requirement-analysis`
-  - 直接变更请求进入请求级 `page-design`、`architecture-design` 或 `spec`
+  - 直接变更请求进入请求级 `page-design` 或 `spec`
 - `state.json.loop` 已按框架规定形状初始化。
 - `state.json.module_flow=null`；PRD 驱动需求等待 `requirement-analysis` 与 `requirement-splitting` 继续生成下游状态，直接变更请求保持请求级交付单元。
 

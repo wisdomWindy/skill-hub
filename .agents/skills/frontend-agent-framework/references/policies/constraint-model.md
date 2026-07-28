@@ -68,6 +68,7 @@ Completion requires these verdicts when applicable:
 - Required when changing production code, tests, mocks, contracts, or generated-facing files: `human review readiness compliance: pass`, `human review readiness assessment: pass`.
 - Required when adding or changing user-facing frontend behavior, state flow, data flow, component composition, frontend architecture, or production integration: `expert frontend engineering compliance: pass`, `expert frontend engineering assessment: pass`.
 - Required when touching transformations, rules, payloads, state derivation, adapters, mappers, or side-effect orchestration: `functional-programming compliance: pass`, `functional-programming assessment: pass`.
+- Required when an architecture-design artifact exists, or when scoped work changes module boundaries, ownership, data/state topology, dependency direction, extension seams, migration paths, or frontend architecture: `frontend architecture quality compliance: pass`, `frontend architecture quality assessment: pass`.
 - Required when touching repeated semantic logic or shared abstraction decisions: `architecture reuse compliance: pass`, `architecture reuse assessment: pass`.
 - Required when adding or changing authored styling: `frontend styling compliance: pass`, `frontend styling assessment: pass`.
 - Required when touching backend integration: `API contract conformance: pass`, `API contract assessment: pass`.
@@ -83,6 +84,7 @@ When constraints appear to conflict:
 - Source-grounding blocks implementation scope expansion even if a code-quality policy suggests an improvement.
 - User intent blocks technically compliant work that relocates complexity, risk, ambiguity, or responsibility.
 - Architecture reuse can require extraction only after Anti-DRY criteria pass; wrong abstraction is a blocker.
+- Frontend architecture quality can reject code that is locally correct but has unclear ownership, reversed dependencies, duplicated writable state, DTO leakage, unjustified extension seams, unowned compatibility paths, or unverifiable architecture boundaries.
 - Locality-first can block file extraction even when a helper is pure or makes an owning file shorter; a single-caller helper needs an approved boundary reason before it becomes a separate file.
 - Vue component extraction requires a concrete UI / business boundary: repeated same-semantics UI, cohesive business section, interaction lifecycle, slot / composition variation, styling readability, focused test surface, or unavoidable page readability pressure. A one-caller pass-through component or a generic wrapper is a wrong abstraction.
 - Design-pattern discipline requires pattern-fit evaluation for every delivery unit, but direct code remains valid when the artifact records why pattern candidates are heavier than the current problem.

@@ -25,6 +25,39 @@ This policy defines stable frontend architecture standards that stage subskills 
 - A behavior-preserving shared extraction is allowed when it is code-fact-backed by existing duplicate production logic and inside the approved change chain; it does not require new product scope because it changes structure, not behavior.
 - If the extraction would change user-visible behavior, API semantics, permissions, validation meaning, persistence, or ownership boundaries, route the decision back to `spec` or the front-loaded confirmation gate.
 
+## Expert Architecture Lenses
+
+Every architecture-sensitive delivery unit must evaluate these lenses before approving architecture design:
+
+- Business capability boundary: identify the business capability or UI workflow each module owns. Avoid splitting by arbitrary technical nouns when a feature / domain boundary is clearer.
+- Ownership map: define the owner for page orchestration, business rules, form model, view model, request transport, adapter normalization, server state, client UI state, route state, permissions, and side effects.
+- Data lifecycle topology: trace backend DTO -> adapter / mapper -> domain or view model -> form model / component props -> payload. Data semantic normalization belongs in adapter / mapper / `fromDetail`, not in templates, watchers, or display fallbacks.
+- State topology: choose one writable owner for each business state. Derived state should be computed from sources unless there is an approved caching or synchronization reason.
+- Dependency direction: define allowed imports and forbidden imports. UI may depend on domain / adapter contracts; shared mechanisms must not depend on feature policy; request / adapter layers must not depend on page-only UI.
+- Change-axis isolation: identify which axes are expected to vary, such as role, permission, platform, API version, feature flag, validation policy, rendering variant, or workflow state. Isolate real variation with the smallest frontend-native shape.
+- Extension seam discipline: create extension points only for approved or code-fact-backed variation. Do not add plugin systems, registries, factories, managers, or strategy layers for imaginary futures.
+- Failure and rollback surface: identify what can fail, what can be retried, what must be rolled back, and where cleanup / compatibility paths are owned.
+- Testability and observability: define which pure rules, adapters, state transitions, requests, and UI workflows can be tested or diagnosed independently.
+- Complexity budget: set limits for file count, new public APIs, cross-module imports, function responsibility, reactive fan-out, indirection depth, and migration scope. When a design exceeds the budget, simplify or split the delivery unit.
+
+## Architecture Decision Record
+
+For every architecture-sensitive delivery unit, record decisions at this granularity:
+
+- decision id and scoped problem
+- chosen design and owner
+- alternatives considered, including direct local code
+- why the chosen design is the smallest structure that satisfies current requirements and known code facts
+- dependency direction before and after
+- state and data owner before and after
+- side-effect owner before and after
+- extension seams created or explicitly rejected
+- migration and cleanup obligations
+- tests / verification proving the boundary works
+- removal trigger for temporary compatibility, fallback, or dual-path code
+
+Do not approve architecture decisions that only say "抽取公共方法", "新增 service", "使用策略模式", "拆组件", or "优化结构" without this record.
+
 ## Anti-DRY Decision Matrix
 
 Keep duplication intentionally when any of these conditions is true, and record the reason in the architecture artifact:
@@ -118,6 +151,34 @@ Architecture is not senior just because it has more layers. Senior-quality front
 - prefer injected strategy / adapter boundaries over shared code that knows feature-specific fields
 - avoid broad utility dumping grounds such as `utils.ts` when a domain-specific module name is clearer
 - leave a reviewer able to answer where a rule is owned, who calls it, and how behavior equivalence was proved
+
+## Expert Architecture Quality Bar
+
+Expert-level frontend architecture must also let a reviewer answer:
+
+- What business capability does this module own?
+- What states are writable, what states are derived, and who owns them?
+- Where does external data become safe frontend data?
+- Which dependencies are allowed, and which imports would violate the boundary?
+- Which variation axes are real today, and which future variations were intentionally rejected?
+- What is the smallest sufficient design, and what simpler design was rejected?
+- What temporary paths, compatibility paths, or fallbacks must be removed later, and what triggers removal?
+- Which tests or verification evidence prove the architecture boundary rather than only the happy path?
+
+## Architecture Quality Blockers
+
+Block architecture design, verification, or review when any of these are present:
+
+- Unclear business capability owner or module boundary.
+- Multiple writable owners for the same business state without an approved synchronization model.
+- Backend DTO semantics leaking into components, templates, or form controls without adapter normalization.
+- Shared mechanism importing feature policy or private feature entities.
+- Page container owning business rules that should live in adapter, domain helper, composable, store action, or request-layer boundary.
+- Cross-module imports that reverse dependency direction or create hidden cycles.
+- New extension point without a real variation axis.
+- Pattern or abstraction layer that increases indirection without reducing coupling, branching, duplication, or side-effect spread.
+- Temporary compatibility path, feature flag, fallback, or dual path without owner and cleanup trigger.
+- Architecture design that cannot be verified except by manually clicking a happy path.
 
 ## Non-Goals
 

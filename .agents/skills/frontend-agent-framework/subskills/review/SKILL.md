@@ -36,7 +36,7 @@ description: Stage subskill for review. Review correctness, standards compliance
    - `../../references/templates/code-context.md`
    - `../../references/policies/policy-index.md`
    - `../../references/policies/constraint-model.md`
-   - 按 `policy-index.md` 的 `review` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `clean-code.md`、`source-grounding.md`、`design-patterns.md`、`self-healing-loop.md`；代码改动默认读取 `code-review-checklist.md` 与 `human-review-readiness.md`；如需 compact changed-hunk review，读取 `workflow-efficiency.md`
+   - 按 `policy-index.md` 的 `review` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `clean-code.md`、`source-grounding.md`、`design-patterns.md`、`self-healing-loop.md`；代码改动默认读取 `code-review-checklist.md` 与 `human-review-readiness.md`；如果存在架构设计工件或 spec / plan 包含 frontend architecture quality constraints，读取 `frontend-architecture.md`；如需 compact changed-hunk review，读取 `workflow-efficiency.md`
 2. 先读变更后的代码，再开始评审。
    - 按 `speed_profile` 控制评审范围：`S0` / `S1` 聚焦 changed hunks、直接调用链、相关测试和适用 verdict；`S2` / `S3` 或共享影响面扩大到完整功能链和跨模块风险。
 3. 产出当前交付单元的 `review/review.md`。
@@ -90,6 +90,16 @@ description: Stage subskill for review. Review correctness, standards compliance
    - dual path、migration、兼容层、feature flag 或 fallback 没有 owner、清理触发器或回滚面
    - 缺少能证明端到端前端链路的测试或诊断证据
    - Vue 组件抽取不符合 `vue-component-extraction.md`：没有抽取决策记录、没有真实生产调用方数量、单调用方缺少批准例外、只因页面长或 class 长而抽取、抽出单调用方透传组件、泛 wrapper、DTO / form-model passthrough 组件、宽 optional props 组件、prop / emit 链比原本更长，或把 adapter / request / permission / 数据归一逻辑移入展示组件
+14.1. 检查 frontend-architecture policy 的架构质量是否被正确应用；以下情况按 blocker 处理：
+   - business capability owner 或 module boundary 不清，导致 reviewer 无法判断业务规则属于谁
+   - ownership map 缺失或与实现不一致，page orchestration、business rules、form model、view model、request transport、adapter normalization、state、permission 或 side effect owner 混杂
+   - 同一业务 state 存在多个 writable owner，或 derived state 被无批准重复保存
+   - backend DTO 语义、表单未选择语义、权限语义、默认值或空值归一泄漏到 component、template、watch、computed 或展示 fallback
+   - dependency rule matrix 没有被遵守，出现 forbidden import、私有符号泄漏、反向依赖、隐藏循环或 shared mechanism 依赖 feature policy
+   - extension seam、registry、manager、factory、plugin-like 机制或 strategy layer 没有真实变化轴，只是在为假想未来制造间接层
+   - complexity budget 失控：新增文件、公开 API、跨模块 import、间接层级、响应式 fan-out 或迁移范围超过计划且未回退
+   - migration、compatibility、fallback、feature flag 或 dual-path 代码没有 owner、cleanup trigger 或 rollback 面
+   - 架构边界只能靠人工点击 happy path 验证，缺少结构证据、调用证据、依赖证据或测试 / 静态检查证据
 15. 检查 production-code-quality policy 是否被正确应用；以下情况按 blocker 处理：
    - 缺少先行类型契约，类型过宽，滥用 `any` / 类型断言，或应区分的 ID / token 没有 branded / nominal 区分且无合理拒绝理由
    - silent failure、吞错、忽略 rejected promise、无上下文错误提示、用默认成功掩盖失败
@@ -136,6 +146,7 @@ description: Stage subskill for review. Review correctness, standards compliance
    - `clean-code assessment: pass|fail`
    - `source grounding assessment: pass|fail`
    - `expert frontend engineering assessment: pass|fail`（如适用）
+   - `frontend architecture quality assessment: pass|fail`（如适用）
    - `architecture reuse assessment: pass|fail`（如适用）
    - `production code quality assessment: pass|fail`（如适用）
    - `code review checklist assessment: pass|fail`（生产代码改动适用）
@@ -181,6 +192,7 @@ description: Stage subskill for review. Review correctness, standards compliance
   - change-chain integrity findings（修改或移除既有代码时适用）
   - clean-code findings
   - expert-frontend-engineering findings（如适用）
+  - frontend architecture quality findings（如适用）
   - production-code-quality findings（如适用）
   - code-review checklist findings（生产代码改动适用）
   - human-review-readiness findings（如适用）
@@ -205,6 +217,7 @@ description: Stage subskill for review. Review correctness, standards compliance
 - 如存在既有代码修改或移除，已明确说明操作前链路审查是否充分、操作后链路是否干净、是否存在缺环或多余环节、是否影响邻近功能。
 - 已明确说明 changed area 是否仍有 clean-code blocker。
 - 如新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，已明确说明 expert frontend engineering assessment pass/fail。
+- 如存在 architecture-design 或 frontend architecture quality constraints，已明确说明 frontend architecture quality assessment pass/fail，并检查业务能力 owner、ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget 和 migration cleanup trigger。
 - 如涉及 Vue 组件拆分，已明确说明哪些候选应抽取、哪些应保持内联，且错误抽取或漏抽已作为 blocker 处理。
 - 如添加或修改生产代码，已明确说明 production code quality assessment pass/fail。
 - 如添加或修改生产代码，已明确说明 code review checklist assessment pass/fail，覆盖健壮性、可维护性、性能与内存、项目规范一致性。
@@ -223,6 +236,7 @@ description: Stage subskill for review. Review correctness, standards compliance
 - 当前交付单元 `review/review.md` 已明确写出 `clean-code assessment: pass|fail` 与 `design-pattern assessment: pass|fail`。
 - 当前交付单元 `review/review.md` 已明确写出 `source grounding assessment: pass|fail`。
 - 当前交付单元 `review/review.md` 已明确写出 `expert frontend engineering assessment: pass|fail`（如适用）。
+- 当前交付单元 `review/review.md` 已明确写出 `frontend architecture quality assessment: pass|fail`（如适用）。
 - 当前交付单元 `review/review.md` 已明确写出 `production code quality assessment: pass|fail`（如适用）。
 - 当前交付单元 `review/review.md` 已明确写出 `code review checklist assessment: pass|fail`（生产代码改动适用）。
 - 当前交付单元 `review/review.md` 已明确写出 `human review readiness assessment: pass|fail`（如适用）。
@@ -245,6 +259,9 @@ description: Stage subskill for review. Review correctness, standards compliance
 - 不能把需求不一致、逻辑错误、语法 / 类型错误、运行时错误、代码组织错误、可维护性错误或技术债 blocker 留给用户后续发现。
 - 不能因为自动化验证通过就忽略人工评审可读性、diff scope、局部惯例、证据质量或 reviewer trust。
 - 不能接受局部实现正确但端到端用户旅程、状态生命周期、异步正确性、交互韧性、性能边界、演进安全或证据不足的前端改动。
+- 不能接受局部实现正确但业务能力 owner、ownership map、state topology、data lifecycle、dependency rule matrix、extension seam、complexity budget 或 migration cleanup trigger 不清楚的前端架构改动。
+- 不能接受 backend DTO 语义、表单控件未选择语义、权限语义、默认值或空值归一泄漏到 component、template、watch、computed 或展示 fallback；这类问题必须回流到 adapter / mapper / `fromDetail` 等数据适配层修正。
+- 不能接受反向依赖、私有符号泄漏、隐藏循环、重复 writable state、无真实变化轴扩展缝，或没有 owner / cleanup trigger 的兼容路径。
 - 不能接受无明确条件的 Vue 组件抽取；不能接受单调用方透传组件、泛 wrapper、DTO passthrough、宽 optional props、隐藏简单本地规则，或只为缩短文件而抽出的 Vue SFC。
 - 不能接受缺少类型契约、silent failure、空值语义混淆、命名违规、magic variables、无理由微优化、无批准 class / mutable owner，或缺少边界 UI 状态的生产代码。
 - 不能接受未通过 code-review checklist 的生产代码：plan 缺少预检合同、execute 未按合同实现、外部数据缺少判空 / 可选链、API 缺少异常处理、巨型混责函数、魔法数字无语义常量、高频事件缺少合适防抖 / 节流 / 取消 / 去重决策、副作用缺少 cleanup，或组件库 / 样式方案 / 目录引用方式 / 技术栈锚定不一致。

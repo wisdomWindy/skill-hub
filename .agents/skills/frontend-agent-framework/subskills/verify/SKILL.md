@@ -33,7 +33,7 @@ description: Stage subskill for verification. Validate the implementation agains
    - `../../references/templates/verify.md`
    - `../../references/policies/policy-index.md`
    - `../../references/policies/constraint-model.md`
-   - 按 `policy-index.md` 的 `verify` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `testing.md`、`source-grounding.md`、`design-patterns.md`、`self-healing-loop.md`；代码改动默认读取 `human-review-readiness.md`；如需选择 scoped verification，读取 `workflow-efficiency.md`
+   - 按 `policy-index.md` 的 `verify` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `testing.md`、`source-grounding.md`、`design-patterns.md`、`self-healing-loop.md`；代码改动默认读取 `human-review-readiness.md`；如果存在架构设计工件或 spec / plan 包含 frontend architecture quality constraints，读取 `frontend-architecture.md`；如需选择 scoped verification，读取 `workflow-efficiency.md`
 2. 产出当前交付单元的 `verification/verification.md`。
 3. 将每条 acceptance criterion 映射到：
    - verification method
@@ -98,6 +98,17 @@ description: Stage subskill for verification. Validate the implementation agains
    - migration、兼容边界、回滚面、清理触发器或双路径 owner 是否清楚
    - 测试与诊断证据是否足以支撑该前端链路
    - 如涉及 Vue 组件抽取，验证是否按 spec / plan 的 `vue-component-extraction.md` 决策执行：应抽取的候选已抽取或复用，不应抽取的候选保持内联；真实生产调用方数量、`2+ 同语义`或单调用方例外、props / emits / slots、状态 owner、数据归一边界、Tailwind class 边界和测试面均符合计划
+18.1. 如存在 architecture-design 或 frontend architecture quality constraints，验证 frontend architecture quality compliance：
+   - architecture decision ids 是否被执行和留证
+   - business capability owner 与 module boundary 是否清晰且未被局部实现改写
+   - ownership map 是否覆盖 page orchestration、business rules、form model、view model、request transport、adapter normalization、server/client/route state、permissions 和 side effects
+   - state topology 是否只有一个 writable owner，derived state 是否未被无批准重复保存，async state 是否处理 cleanup、cancellation、stale response 和 synchronization
+   - data lifecycle 是否保持 DTO -> adapter / mapper -> view model / domain model -> form model / props -> payload，且数据语义归一没有落到 template、watch、computed 或展示 fallback
+   - dependency rule matrix 是否遵守 allowed imports、forbidden imports、public APIs、private symbols 和 cycle 风险边界
+   - extension seams 是否只来自真实变化轴，rejected future-proofing 是否没有被实现阶段偷偷加回
+   - complexity budget 是否被执行，新增文件、公开 API、间接层级、响应式 fan-out 和迁移范围是否仍可评审
+   - migration、compatibility、fallback、feature flag 或 dual-path 是否有 owner、cleanup trigger 和 rollback 面
+   - 是否存在只能人工点 happy path 才能验证的架构边界；若缺少结构证据，判定失败并回流到 owning stage
 19. 如 scoped work 触碰业务规则、校验、筛选排序、option 构造、权限判断、payload 构造、状态派生、状态映射、adapter / mapper、view-model 构造或 helper 逻辑，验证 architecture reuse compliance：
    - 是否检查了 spec / plan / architecture-design 中的复用候选
    - 是否验证了 Anti-DRY 矩阵：业务语义、分层、真实生产使用点数量、变化稳定性、变因数量
@@ -124,6 +135,7 @@ description: Stage subskill for verification. Validate the implementation agains
    - `change-chain integrity: pass|fail`（如适用）
    - `removal cleanup compliance: pass|fail`（如适用）
    - `expert frontend engineering compliance: pass|fail`（如适用）
+   - `frontend architecture quality compliance: pass|fail`（如适用）
    - `production code quality compliance: pass|fail`（如适用）
    - `human review readiness compliance: pass|fail`（如适用）
    - `functional-programming compliance: pass|fail`（如适用）
@@ -150,6 +162,7 @@ description: Stage subskill for verification. Validate the implementation agains
   - user-intent compliance 结论（如适用）
   - change-chain integrity 结论（修改或移除既有代码时适用）
   - expert-frontend-engineering compliance 结论（如适用）
+  - frontend architecture quality compliance 结论（如适用）
   - production-code-quality compliance 结论（如适用）
   - human review readiness compliance 结论（如适用）
   - functional-programming compliance 结论（如适用）
@@ -177,6 +190,7 @@ description: Stage subskill for verification. Validate the implementation agains
 - 如存在行为移除，当前交付单元 `verification/verification.md` 已明确写出删除依赖闭包清理结论。
 - 如测试文件引用待改或待删代码，当前交付单元 `verification/verification.md` 已明确写出测试适配结论，且未把测试引用当成生产代码保留依据。
 - 如新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，当前交付单元 `verification/verification.md` 已明确写出 expert frontend engineering compliance pass/fail。
+- 如存在 architecture-design 或 frontend architecture quality constraints，当前交付单元 `verification/verification.md` 已明确写出 frontend architecture quality compliance pass/fail，并覆盖 ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget 和 migration cleanup trigger。
 - 如涉及 Vue 组件拆分，当前交付单元 `verification/verification.md` 已明确写出抽取 / 不抽取决策是否落实、真实生产调用方数量和单调用方例外是否成立、组件接口是否清晰、是否存在单调用方透传组件、泛 wrapper、DTO / form-model passthrough 或只为隐藏长 class 的组件。
 - 如添加或修改生产代码，当前交付单元 `verification/verification.md` 已明确写出 production code quality compliance pass/fail。
 - 如修改生产代码、测试、mock、契约或生成类型可见文件，当前交付单元 `verification/verification.md` 已明确写出 human review readiness compliance pass/fail。
@@ -212,6 +226,7 @@ description: Stage subskill for verification. Validate the implementation agains
 - 不能因为测试文件引用待改或待删生产代码就判定该生产代码仍有真实调用方；测试必须适配新需求。
 - 不能在 spec / plan 存在行为颗粒度冲突时仍判定验证通过。
 - 不能在用户旅程不完整、状态 owner 不清、异步竞态未定义、交互韧性缺失、性能边界未验证、演进双路径无 owner，或证据不足时判定 expert frontend engineering compliance 通过。
+- 不能在业务能力 owner 不清、重复 writable state、DTO 语义泄漏到组件或模板、依赖方向反转、extension seam 无真实变化轴、复杂度预算失控、兼容路径无 owner / cleanup trigger，或架构边界缺少可验证证据时判定 frontend architecture quality compliance 通过。
 - 不能在存在缺失类型契约、silent failure、空值语义混淆、命名违规、magic variables、无理由微优化、无批准 class / mutable owner，或缺少边界 UI 状态时判定 production code quality compliance 通过。
 - 不能在存在无关改动、格式化噪音、debug code、dead code、stale comments、temporary names、unused imports / exports、stale tests、stale mocks、局部惯例不符或证据不足时判定 human review readiness compliance 通过。
 - 不能在 request/response handling 与 framework-approved backend contract source 冲突时仍判定验证通过。

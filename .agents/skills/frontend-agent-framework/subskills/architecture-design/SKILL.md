@@ -1,13 +1,13 @@
 ---
 name: frontend-agent-framework-architecture-design
-description: Stage subskill for code architecture design. Define frontend module boundaries, file structure, code relationships, function structure, data structures, and type strategy before the formal spec stage when these decisions materially shape delivery.
+description: Stage subskill for code architecture design. Define frontend module boundaries, file structure, code relationships, function structure, data structures, and type strategy after the formal spec stage and before planning when these decisions materially shape delivery.
 ---
 
 # Architecture Design Subskill
 
 ## 触发场景
 
-- 当主 `frontend-agent-framework` 在 `requirement-splitting` 之后判断该需求是代码架构敏感型前端需求时使用。
+- 当主 `frontend-agent-framework` 在当前交付单元 `spec` 通过 framework 自动审批后，判断该需求是代码架构敏感型前端需求时使用。
   - 适用于：
   - 模块边界需要重构或新建
   - 文件结构或目录结构需要明确设计
@@ -24,6 +24,8 @@ description: Stage subskill for code architecture design. Define frontend module
 - `docs/requests/<request-id>/requirements/requirement-map.md`
 - `docs/requests/<request-id>/state.json`
 - `docs/requests/<request-id>/requirements/modules/<current-module-id>.md`（拆分 PRD 模块适用）
+- 当前交付单元的 `spec/spec.md`
+- 当前交付单元的 `spec/clarifications.md`
 - 当前交付单元的 `design/page-design.md`（如存在）
 - `docs/requests/<request-id>/artifacts/code-context.md`（如存在）
 - 当前交付单元的 `execution/changelog.md`（如存在）
@@ -41,6 +43,8 @@ description: Stage subskill for code architecture design. Define frontend module
    - `docs/requests/<request-id>/artifacts/prd-snapshot.md`
    - `docs/requests/<request-id>/requirements/requirement-map.md`
    - `docs/requests/<request-id>/requirements/modules/<current-module-id>.md`（如存在）
+   - 当前交付单元的 `spec/spec.md`
+   - 当前交付单元的 `spec/clarifications.md`
    - 当前交付单元的 `design/page-design.md`（如存在）
    - `docs/requests/<request-id>/artifacts/code-context.md`（如存在）
    - 当前交付单元的 `execution/changelog.md`（如存在）
@@ -50,13 +54,19 @@ description: Stage subskill for code architecture design. Define frontend module
    - `../../references/policies/policy-index.md`
    - 按 `policy-index.md` 的 `architecture-design` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `frontend-architecture.md`、`functional-programming.md`、`design-patterns.md`、`doc-writing.md`
 2. 只在代码架构敏感型前端需求中使用本阶段。
+   进入本阶段前，要求当前交付单元 spec 已通过 framework 自动审批：
+   - 拆分 PRD 模块：`state.json.module_flow.modules.<current-module-id>.approvals.spec_approved=true`
+   - direct-change、bugfix 或非拆分请求：`state.json.approvals.spec_approved=true`
+   如果 spec 未审批，必须回退到 `spec`，不能先做架构设计。
 3. 仅为当前交付单元产出架构设计；拆分 PRD 工作不得跨模块混写。
 4. 产出当前交付单元的 `design/architecture-design.md`。
-5. 如果存在当前交付单元的 `page-design`，把它视为上游输入，代码架构设计不得和页面结构决策冲突。
+5. 把 framework-approved spec 视为业务行为合同，把 `page-design`（如存在）视为页面结构输入；代码架构设计不得改变 spec 的行为、scope、acceptance criteria、字段语义、权限语义、API 语义或页面结构决策。
 6. 明确定义：
    - 模块边界
+   - 业务能力边界与 ownership map
    - 文件与目录结构
    - 代码关系与依赖方向
+   - 依赖规则矩阵：允许 import、禁止 import、公开 API、私有符号和循环风险
    - 复用候选清单与公共抽象决策
    - Anti-DRY 抽象矩阵：业务语义、分层、真实生产使用点数量、变化稳定性、变因数量
    - 共性分类：技术/基础设施、业务/领域、UI/设计系统、配置/常量
@@ -65,8 +75,13 @@ description: Stage subskill for code architecture design. Define frontend module
    - 单页面私有 helper / hook / mapper 的 locality decision：就近放置还是单独文件
    - 纯函数边界、组合方式与副作用边界
    - 状态归属与数据流
+   - 状态拓扑：writable state owner、derived state、async state、同步 / 取消 / stale response / cleanup owner
+   - 数据生命周期：backend DTO -> adapter / mapper -> view model / domain model -> form model / component props -> payload
    - 数据结构与类型设计策略
    - adapter / mapper / request-layer 边界
+   - 真实变化轴、扩展缝、明确拒绝的 speculative future-proofing
+   - 复杂度预算：新增文件、公开 API、间接层级、响应式 fan-out、迁移范围
+   - migration / compatibility / fallback / feature flag 的 owner、cleanup trigger 和 rollback 面
    - 命名口径与共享抽象约束
    - 需要使用或明确拒绝的 pattern 决策
    - pattern-fit decision 对文件结构、依赖方向、协作关系和未来变更轴的影响；若决策为 direct code，说明为什么不需要本阶段引入额外模式层
@@ -106,14 +121,16 @@ description: Stage subskill for code architecture design. Define frontend module
 14. 公共函数优先是纯函数或纯 mapper；请求、状态写入、导航、缓存、埋点、`localStorage`、`window.location`、`fetch` 等副作用必须留在显式 command / action / request / lifecycle 边界或通过依赖注入传入。
 15. 对新晋升的 shared API，设计必须要求 JSDoc traceability：使用 `@see` 或 `@example` 标明调用场景；广泛共享 helper 至少覆盖三个代表场景，或说明当前真实场景不足。
 16. 如果是 greenfield 场景，代码架构设计必须和已批准的脚手架或 starter 决策保持一致，并明确允许的偏离范围。
-17. 设计结果必须足够稳定，使当前交付单元的 `spec` 能把它当作上游输入，而不是在 `spec` 或 `execute` 阶段重新发明模块与类型结构。
-18. 拆分 PRD 工作必须以 `requirements/requirement-map.md` 和当前模块工件为范围来源，不得跨模块混写；direct-change、bugfix 或非拆分请求以 `request.md`、`artifacts/prd-snapshot.md` 和既有 code context 为范围来源。
-19. 如果本阶段是从 `execute` 回退而来，必须优先吸收当前交付单元 `execution/changelog.md` 与 `artifacts/code-context.md` 中记录的实际代码约束、依赖边界和失败证据，修正不合理的架构设计，而不是重复原设计。
-20. 如果既有代码结构影响较大，优先结合 `code-context.md` 或 code graph 结果确认真实依赖边界。
-21. 所有设计决策必须写入仓库工件，不保留在聊天上下文里。
-22. 保留 `state.json.loop`，不重置、不改写。
-23. 本阶段不写代码。
-24. 对于会显著影响当前交付单元设计、文件结构、代码关系、函数结构、数据结构、类型设计或跨模块复用决策的需求，不允许跳过本阶段。
+17. 对每个架构影响决策写 Architecture Decision Record：decision id、问题、选择、备选方案、为什么是最小充分结构、依赖方向、state/data/side-effect owner、扩展缝、迁移清理义务和验证证据。
+18. 设计结果必须足够稳定，使当前交付单元的 `plan` 能把它和 framework-approved spec 一起当作上游输入，而不是在 `plan` 或 `execute` 阶段重新发明模块与类型结构。
+19. 拆分 PRD 工作必须以 framework-approved spec、`requirements/requirement-map.md` 和当前模块工件为范围来源，不得跨模块混写；direct-change、bugfix 或非拆分请求以 framework-approved spec、`request.md`、`artifacts/prd-snapshot.md` 和既有 code context 为范围来源。
+20. 如果本阶段是从 `execute` 回退而来，必须优先吸收当前交付单元 `execution/changelog.md` 与 `artifacts/code-context.md` 中记录的实际代码约束、依赖边界和失败证据，修正不合理的架构设计，而不是重复原设计。
+21. 如果既有代码结构影响较大，优先结合 `code-context.md` 或 code graph 结果确认真实依赖边界。
+22. 所有设计决策必须写入仓库工件，不保留在聊天上下文里。
+23. 保留 `state.json.loop`，不重置、不改写。
+24. 本阶段不写代码。
+25. 对于会显著影响当前交付单元设计、文件结构、代码关系、函数结构、数据结构、类型设计或跨模块复用决策的需求，不允许跳过本阶段。
+26. 完成后切到 `state.json.stage=plan`，且保留原有 `loop`。
 
 ## 输出格式
 
@@ -121,9 +138,13 @@ description: Stage subskill for code architecture design. Define frontend module
   - 当前交付单元的 `design/architecture-design.md`
 - 最终交付物应至少包含：
   - 模块边界
+  - 业务能力边界与 ownership map
   - 文件结构
   - 代码关系
+  - 依赖规则矩阵
   - 函数设计
+  - state topology 与 data lifecycle
+  - extension seams、rejected future-proofing、complexity budget、migration cleanup design
   - locality decision：单调用方 helper 是就近放置还是单独文件，以及理由
   - 复用候选清单、Anti-DRY 矩阵与抽取 / 不抽取决策
   - 共性分类、依赖注入 / 策略边界与 traceability 要求
@@ -135,6 +156,10 @@ description: Stage subskill for code architecture design. Define frontend module
 
 - 当前交付单元 `design/architecture-design.md` 已存在。
 - 文档已定义模块边界、文件结构、依赖方向、职责分层、函数组织、数据结构和类型策略。
+- 文档已记录专家级架构决策记录、业务能力边界、ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget 和 migration / cleanup design（如适用）。
+- 文档已明确 writable state owner 与 derived state 来源；没有多个 writable owner 或 DTO 语义泄漏到 template / watch / computed / 展示 fallback。
+- 文档已明确允许 / 禁止 import、公开 API、私有符号和循环依赖风险。
+- 文档已拒绝没有真实变化轴的 future-proofing、manager / factory / registry / plugin-like seam。
 - 文档已记录单页面私有 helper / hook / mapper 的 locality decision；单调用方逻辑默认就近放置，若单独文件则有明确边界收益。
 - 文档已扫描并记录复用候选；对重复业务规则、转换、校验、payload 构造、adapter / mapper、状态派生或 helper 逻辑给出抽取、复用、保持分离或暂缓决策。
 - 对每个候选，文档已写清 Anti-DRY 矩阵结果：业务语义、分层、真实生产使用点数量、变化稳定性、变因数量。
@@ -143,15 +168,20 @@ description: Stage subskill for code architecture design. Define frontend module
 - 文档已定义哪些规则 / 转换适合纯函数，哪些行为属于明确副作用边界。
 - 文档已记录 pattern-fit decision 如何影响或不影响架构边界；如选择 direct code，已说明没有必要创建 adapter / strategy / command / facade / proxy / manager 等新结构层。
 - 若存在 page-design，架构设计已与页面结构决策对齐。
+- 架构设计已与 framework-approved spec 的业务行为、scope、acceptance criteria、字段语义、权限语义和 API 语义对齐；没有在本阶段改写业务语义。
 - 若 scoped work 为 greenfield，架构设计已与脚手架策略对齐并写明允许偏离范围。
 - 若本阶段来自 `execute` 回退，文档已吸收执行期暴露的实际代码约束并修正原有不合理设计。
 - 所有未决架构问题已记录。
-- `state.json.stage=spec`，且保留原有 `loop`。
+- `state.json.stage=plan`，且保留原有 `loop`。
 
 ## 安全边界
 
 - 不能写代码。
 - 不能把本阶段退化成抽象空话或泛泛“最佳实践”。
+- 不能只画文件结构而不定义 ownership、state/data topology、dependency matrix、extension seam 和复杂度预算。
+- 不能让 backend DTO 语义、权限语义、表单默认值或空值归一散落到组件模板、watch、computed 或展示兜底。
+- 不能创建无真实变化轴的扩展缝、registry、manager、factory、plugin-like 机制。
+- 不能留下没有 owner、cleanup trigger 或 rollback 面的临时兼容路径、feature flag、fallback 或 dual path。
 - 不能跳过复用候选扫描后让 execute 在多个模块继续复制同一业务规则。
 - 不能因为逻辑在不同模块就默认不抽取；必须证明语义不同、依赖不允许或范围不安全。
 - 不能因为两个片段长得像就默认抽取；必须通过 Anti-DRY 矩阵证明抽象收益高于错误抽象风险。
@@ -161,5 +191,6 @@ description: Stage subskill for code architecture design. Define frontend module
 - 不能用单函数文件、局部 `utils.ts`、局部 `helpers.ts` 或单调用方 mapper 文件制造不必要阅读跳转。
 - 不能创建 God Utils、导入业务模块私有 entity 的 shared helper、含环境副作用的 shared pure helper，或为了复用合并接口的 mega type。
 - 不能把函数式编程写成口号；必须落到纯函数边界、不可变数据流、组合方式或副作用归属。
-- 不能绕过上游 requirement-splitting 直接凭印象做架构。
+- 不能绕过 framework-approved spec 或上游 requirement-splitting 直接凭印象做架构。
 - 不能在没有 durable design artifact 的情况下进入实现规划。
+- 不能在 architecture-design 中直接改变业务行为、scope、acceptance criteria、字段语义、权限语义或 API 语义；发现这些问题必须回退到 `spec`。

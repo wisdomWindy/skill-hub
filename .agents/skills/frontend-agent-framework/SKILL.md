@@ -17,13 +17,13 @@ Keep the repository-local workflow in control through one default entry skill th
 
 - Establish and preserve the request goal contract so "done" is explicit and checkable.
 - Establish the proactive workflow contract: trigger, context, steerability, and handoff.
-- Enforce the canonical lifecycle with optional `page-design` and `architecture-design` inserted before `spec` when required:
-  `intake -> requirement-analysis? -> requirement-splitting? -> page-design? -> architecture-design? -> spec -> plan -> execute -> verify -> review -> complete`
+- Enforce the canonical lifecycle with optional `page-design` inserted before `spec` and optional `architecture-design` inserted after `spec` and before `plan` when required:
+  `intake -> requirement-analysis? -> requirement-splitting? -> page-design? -> spec -> architecture-design? -> plan -> execute -> verify -> review -> complete`
 - Build or recover the active request's lifecycle execution path.
 - For PRD-driven requests that were split into module files, enforce sequential module delivery within the same request:
-  one module completes `page-design? -> architecture-design? -> spec -> plan -> execute -> verify -> review` before the next module starts.
+  one module completes `page-design? -> spec -> architecture-design? -> plan -> execute -> verify -> review` before the next module starts.
 - For direct-change, bugfix, and other non-split work, enforce the same downstream lifecycle at the request-level delivery unit:
-  `page-design? -> architecture-design? -> spec -> plan -> execute -> verify -> review`.
+  `page-design? -> spec -> architecture-design? -> plan -> execute -> verify -> review`.
 - Run the loop orchestrator:
   `observe state -> decide next action -> dispatch one stage or gate recovery action -> observe result -> iterate`
 - Decide whether workflow-style parallel execution is justified, while keeping it separate from the lifecycle and loop.
@@ -39,7 +39,7 @@ Keep the repository-local workflow in control through one default entry skill th
 - Enforce human-review-readiness discipline so changed code has a scoped diff, follows local conventions, carries review-ready evidence, and can pass strict human PR review instead of only satisfying automated checks.
 - Enforce expert frontend engineering discipline so user journeys, state ownership, async correctness, interaction resilience, performance boundaries, evolution safety, and evidence are designed before implementation.
 - Enforce production-code-quality discipline so production code is type-first, fail-fast, explicit about nullability and boundary states, readable before micro-optimized, and named consistently.
-- Enforce expert frontend architecture discipline so repeated semantic rules are discovered, evaluated against Anti-DRY abstraction criteria, owned once only when the abstraction is stable and safe, and intentionally kept separate when abstraction would couple different semantics, layers, or unstable change points.
+- Enforce expert frontend architecture discipline so module boundaries, ownership maps, data/state topology, dependency direction, extension seams, migration paths, and reuse decisions are designed explicitly instead of emerging accidentally during coding.
 - Enforce meaningful-constant discipline so constants carry domain meaning, correctness constraints, necessary snapshots, material simplification, or real reuse instead of merely renaming one-off values.
 - Enforce functional-programming discipline so business rules and data transformations prefer pure, composable, immutable code while side effects stay explicit.
 - Enforce change-chain integrity so code modification or removal is preceded by feature-flow and reference analysis, and followed by a clean-chain validation.
@@ -65,24 +65,26 @@ This skill carries its own workflow constitution and does not require `.agents/A
 - Speed profile rule: intake / bugfix-intake must classify the request as `S0 trivial`, `S1 local`, `S2 scoped`, or `S3 broad`; downstream stages use that profile to narrow context and artifact density, not to skip applicable gates.
 - PRD-driven requirement: after `intake`, always run `requirement-analysis` before `requirement-splitting`.
 - Human confirmation rule: for PRD-driven work, all needs, questions, rules, ambiguous content, fuzzy content, and product decisions that require human confirmation must be surfaced and resolved or explicitly classified in `requirement-analysis` before `requirement-splitting`.
-- Human confirmation rule: for direct-change and bugfix work that does not enter `requirement-analysis`, the equivalent confirmation gate is `intake` or `bugfix-intake`; unresolved human decisions, ambiguous content, and fuzzy content must be captured before entering `page-design`, `architecture-design`, `spec`, or `plan`.
+- Human confirmation rule: for direct-change and bugfix work that does not enter `requirement-analysis`, the equivalent confirmation gate is `intake` or `bugfix-intake`; unresolved human decisions, ambiguous content, and fuzzy content must be captured before entering `page-design`, `spec`, `architecture-design`, or `plan`.
 - Source-grounding rule: every material behavior, field, interaction, state rule, API contract, dependency, task, and acceptance criterion must trace to an authoritative source, scoped code fact, confirmed decision, or safe source-derived consequence; otherwise it must be recorded as missing-source, clarification, blocker, external-interface pending, or out-of-scope.
 - Automatic approval rule: `spec` and `plan` are approved by framework standards, not by user approval prompts; set the approval flags only after the stage artifact satisfies the relevant template, policy, source-traceability, and gate checks.
 - Page-oriented requirement: after `requirement-splitting`, insert `page-design` before `spec` when layout, styling, or interaction structure is a material part of the request.
-- Code-architecture-sensitive requirement: after `requirement-splitting`, insert `architecture-design` before `spec` when code module design, file structure design, code relationship design, function design, data structure design, or type design is a material part of the request.
-- Code-architecture-sensitive requirement: also insert `architecture-design` when the request touches logic that may duplicate existing business rules, validation, adapter / mapper normalization, payload construction, option building, permission checks, state derivation, status mapping, or helper behavior across production modules.
-- Pattern-sensitive requirement: insert `architecture-design` before `spec` when the suitable pattern choice would materially change module boundaries, file ownership, dependency direction, shared abstractions, side-effect orchestration, or cross-file collaboration. If the pattern-fit decision can be safely made at spec / plan level and results in direct code or a local lightweight shape, do not force an extra architecture stage.
-- If a request is both page-oriented and code-architecture-sensitive, run `page-design` before `architecture-design`, then enter `spec`.
-- PRD-driven requirement: after `requirement-analysis`, always run `requirement-splitting` before `page-design`, `architecture-design`, or `spec`.
+- Code-architecture-sensitive requirement: after `spec`, insert `architecture-design` before `plan` when code module design, file structure design, code relationship design, function design, data structure design, or type design is a material part of the request.
+- Code-architecture-sensitive requirement: also insert `architecture-design` after `spec` when the request touches logic that may duplicate existing business rules, validation, adapter / mapper normalization, payload construction, option building, permission checks, state derivation, status mapping, or helper behavior across production modules.
+- Pattern-sensitive requirement: insert `architecture-design` after `spec` and before `plan` when the suitable pattern choice would materially change module boundaries, file ownership, dependency direction, shared abstractions, side-effect orchestration, or cross-file collaboration. If the pattern-fit decision can be safely made at spec / plan level and results in direct code or a local lightweight shape, do not force an extra architecture stage.
+- If a request is both page-oriented and code-architecture-sensitive, run `page-design` before `spec`, then run `architecture-design` before `plan`.
+- PRD-driven requirement: after `requirement-analysis`, always run `requirement-splitting` before `page-design`, `spec`, `architecture-design`, or `plan`.
 - Defect input: normalize the bug through `bugfix-intake` before entering the standard lifecycle.
 - Existing request: resume from `docs/requests/<request-id>/state.json`, recover the current stage, and continue orchestrating from there.
 - Existing request: preserve or repair `state.json.loop`, resume the active loop, and continue orchestrating from there.
 - Never start coding before a request workspace exists under `docs/requests/<request-id>/`.
 - Never enter `requirement-splitting` for a PRD-driven request before a durable `requirement-analysis` artifact exists.
 - Never enter `requirement-splitting` for a PRD-driven request before requirement analysis distinguishes frontend-owned work, server-owned work, shared contract work, external-interface pending work, and blocker ownership when the requirement touches data, APIs, permissions, workflows, or cross-system behavior.
-- Never enter `page-design`, `architecture-design`, `spec`, or `plan` for a PRD-driven request before durable requirement-splitting artifacts exist.
+- Never enter `page-design`, `spec`, `architecture-design`, or `plan` for a PRD-driven request before durable requirement-splitting artifacts exist.
 - Never let a later split module enter downstream stages while an earlier split module has not yet passed `review`.
-- Never let code-architecture-sensitive work enter `spec` without a durable `architecture-design` artifact.
+- Never let code-architecture-sensitive work enter `architecture-design` without a framework-approved active delivery unit spec.
+- Never let code-architecture-sensitive work enter `plan` without a durable `architecture-design` artifact.
+- Never let architecture-sensitive work proceed with unclear business capability ownership, unclear writable state owner, backend DTO leakage, reversed dependencies, unjustified extension seams, unowned compatibility paths, or unverifiable architecture boundaries.
 - Never let repeated semantic logic across production modules proceed as local copy-paste when the approved change touches that logic; first record an extract / reuse / keep-separate / defer decision with evidence.
 - Never extract a page-private function, hook, mapper, helper, or constant group into a standalone file when it has only one real production caller unless the approved artifacts record a concrete boundary reason.
 - Never extract a Vue component just because a page is long, code looks componentizable, or future reuse is imagined; the approved artifacts must record the concrete extraction trigger or the reason to keep the section inline.
@@ -153,9 +155,9 @@ Follow this order:
 5. After `requirement-analysis`, route the same PRD-driven request through `requirement-splitting`.
 6. If `requirement-splitting` produced module files, select exactly one current module from `state.json.module_flow.current_module_id`.
 7. If no `module_flow.current_module_id` exists, treat the request itself as the active delivery unit.
-8. If the current delivery unit is page-oriented, insert `page-design` between the current stage and the next design-or-spec stage.
-9. If the current delivery unit is code-architecture-sensitive, insert `architecture-design` before `spec`.
-10. Build or recover the lifecycle path from the canonical sequence, inserting `page-design` and `architecture-design` only when their gates require them and skipping PRD-only analysis/splitting only for direct-change, bugfix, or non-split work.
+8. If the current delivery unit is page-oriented, insert `page-design` before `spec`.
+9. If the current delivery unit is code-architecture-sensitive, insert `architecture-design` after framework-approved `spec` and before `plan`.
+10. Build or recover the lifecycle path from the canonical sequence, inserting `page-design` before `spec` and `architecture-design` after `spec` only when their gates require them, and skipping PRD-only analysis/splitting only for direct-change, bugfix, or non-split work.
 11. Validate lifecycle gates against this skill's built-in constitution and `references/state-machine.md`.
 12. Load only the subskill for the current stage.
 13. After the current stage finishes, determine whether the current delivery unit can advance, must roll back, or has completed its closed loop.
@@ -246,8 +248,8 @@ Workflow rules:
 - Treat requirement analysis as the frontend/backend responsibility separation stage when the request depends on data, APIs, permissions, workflows, backend validation, persistence, async jobs, or cross-system behavior; it must state what frontend implements, what server must provide or change, what is shared contract work, and what blocks frontend progress.
 - Treat requirement splitting as source-preserving normalization: it must split modules and functional units without inventing behavior, implementation, or UX detail that is not grounded in the source.
 - For page-oriented requests, treat page design as a required upstream input to `spec`, not as an implementation detail.
-- For code-architecture-sensitive requests, treat `architecture-design` as a required upstream input to `spec`, not as an implementation detail.
-- Treat repeated semantic logic as architecture-sensitive even when the user asks for a small change; if the touched rule already appears in multiple production modules, the framework must decide whether abstraction is justified before `spec`, `plan`, or `execute`, including extract, reuse, keep-separate, or defer.
+- For code-architecture-sensitive requests, treat `architecture-design` as a required downstream refinement of framework-approved `spec` and a required upstream input to `plan`, not as an implementation detail.
+- Treat repeated semantic logic as architecture-sensitive even when the user asks for a small change; if the touched rule already appears in multiple production modules, the framework must decide whether abstraction is justified after `spec` and before `plan` / `execute`, including extract, reuse, keep-separate, or defer.
 - Treat lifecycle stages as delivery stages and the loop as control flow; do not invent a second lifecycle.
 - Treat the goal contract as the source of truth for "done"; do not substitute chat satisfaction or elapsed loop count.
 - Treat trigger design as the source of truth for "when should this workflow start"; do not replace it with vague polling or manual intuition when a specific event exists.
@@ -258,7 +260,7 @@ Workflow rules:
 - For PRD-driven requirements, do not let `requirement-splitting` silently invent scope, non-goals, or splitting rationale that should already have been fixed in `requirement-analysis`; first repair or regenerate the analysis artifact.
 - For PRD-driven requirements, do not allow `spec` to start when a normalized module lacks either the raw snapshot or the Markdown-normalized snapshot; first recover the missing companion artifact and then re-check the gate.
 - For PRD-driven requirements with split modules, do not let `spec`, `plan`, `execute`, `verify`, or `review` span multiple modules at once; downstream work must stay scoped to the active module.
-- If `execute` discovers that the approved `architecture-design` is materially incompatible with actual code constraints, repository structure, dependency boundaries, function organization, or type/data-shape reality, route immediately back to `architecture-design` and continue the same workflow run through `architecture-design -> spec -> plan -> execute` without waiting for a new user prompt.
+- If `execute` discovers that the approved `architecture-design` is materially incompatible with actual code constraints, repository structure, dependency boundaries, function organization, or type/data-shape reality, route immediately back to `architecture-design` and continue the same workflow run through `architecture-design -> plan -> execute` without waiting for a new user prompt. If repairing the architecture requires changing behavior, scope, acceptance criteria, or source-grounded spec meaning, route back to `spec` first.
 - If `verify` fails and the failure can be addressed by implementation work defined by the framework-approved spec and plan, route immediately back to `execute` and continue the loop without waiting for a new user prompt.
 - If `verify` or `review` finds a plan gap, route back to `plan`; if it finds a requirement/spec gap, route back to `spec`; if it finds a structural architecture gap, route back to `architecture-design`; if it finds a human-only decision, route to the front-loaded confirmation gate.
 - If `review` finds blocking issues that can be addressed by implementation work defined by the framework-approved spec and plan, route immediately back to `execute` and continue the loop without waiting for a new user prompt.
@@ -396,9 +398,9 @@ Forbidden examples:
 - Bug or defect input with a readable bug report or stable bug reference: load `subskills/bugfix-intake/SKILL.md`
 - Existing PRD-driven request with `stage=requirement-analysis`: load `subskills/requirement-analysis/SKILL.md`
 - Existing PRD-driven request with `stage=requirement-splitting`: load `subskills/requirement-splitting/SKILL.md`
+- Existing request with `stage=spec`: load `subskills/spec/SKILL.md`
 - Page-oriented request with `stage=page-design`: load `subskills/page-design/SKILL.md`
 - Code-architecture-sensitive request with `stage=architecture-design`: load `subskills/architecture-design/SKILL.md`
-- Existing request with `stage=spec`: load `subskills/spec/SKILL.md`
 - Existing request with `stage=plan`: load `subskills/plan/SKILL.md`
 - Existing request with `stage=execute`: load `subskills/execute/SKILL.md`
 - Existing request with `stage=verify`: load `subskills/verify/SKILL.md`
@@ -442,6 +444,7 @@ Non-bypassable gate categories:
 - Source and intent gates: implementation must map to source-grounded spec / plan items and preserve the user intent contract without unapproved expansion or forbidden interpretations.
 - Existing-code gates: modification and removal require pre-change chain review, post-change chain validation, dependency-closure cleanup, and test adaptation when tests reference changed or removed production code.
 - Code-quality gates: apply the relevant policies for production-code-quality, code-review-checklist, clean-code, human-review-readiness, functional-programming, frontend-architecture, design-patterns, frontend-components, api-contracts, and typescript-context.
+- Code-quality gates: architecture-sensitive work must pass frontend architecture quality checks for business capability boundaries, ownership maps, state/data topology, dependency direction, extension seams, migration cleanup, complexity budget, and testability.
 - Code-quality gates: pattern-fit evaluation is required for every delivery unit; missing pattern decision, unjustified pattern ceremony, or unexamined direct code is a blocker.
 - Code-quality gates: single-caller file extraction without an approved boundary reason is a blocker, even when the extracted function is pure or makes the owning page shorter.
 - Code-quality gates: Vue component extraction must satisfy `vue-component-extraction.md`; one-caller pass-through components, generic wrappers, DTO passthrough components, broad optional-prop components, and components extracted only to shorten a file are blockers.
@@ -481,7 +484,7 @@ Stage actions belong only to subskills.
 - If a requirement changes during execution, stop coding, set loop re-entry reason to `requirement_changed`, and route back to `spec` or `plan`.
 - If upstream requirement meaning changes enough to alter request scope, non-goals, key dependencies, or the basis for splitting, route back to `requirement-analysis` before continuing toward `requirement-splitting` or downstream stages.
 - If the requirement change alters split-module boundaries or sequencing, route back to `requirement-splitting` and regenerate `module_flow`.
-- If execution shows the current `architecture-design` is materially unreasonable, infeasible, or contradicted by actual code constraints, stop coding, set loop re-entry reason to `architecture_design_invalidated`, and route back to `architecture-design`, then continue `architecture-design -> spec -> plan -> execute` in the same active workflow run.
+- If execution shows the current `architecture-design` is materially unreasonable, infeasible, or contradicted by actual code constraints, stop coding, set loop re-entry reason to `architecture_design_invalidated`, and route back to `architecture-design`, then continue `architecture-design -> plan -> execute` in the same active workflow run. If the repair changes behavior, scope, acceptance criteria, or source-grounded spec meaning, route back to `spec` first.
 - If verification fails, set loop re-entry reason to `verification_failed` and route back to `execute`.
 - If review finds blockers, set loop re-entry reason to `review_blocked` and route back to `execute`.
 - After routing back from `verify` or `review`, continue the owning re-entry loop in the same active workflow run until `execute -> verify -> review` passes with no self-healing blockers or a real blocking gate is reached.
