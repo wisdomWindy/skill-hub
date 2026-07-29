@@ -101,6 +101,12 @@ description: Stage subskill for verification. Validate the implementation agains
    - migration、兼容边界、回滚面、清理触发器或双路径 owner 是否清楚
    - 测试与诊断证据是否足以支撑该前端链路
    - 如涉及 Vue 组件抽取，验证是否按 spec / plan 的 `vue-component-extraction.md` 决策执行：应抽取的候选已抽取或复用，不应抽取的候选保持内联；真实生产调用方数量、`2+ 同语义`或单调用方例外、props / emits / slots、状态 owner、数据归一边界、Tailwind class 边界和测试面均符合计划
+18.0. 如 scoped work 创建 / 初始化项目、应用、包、前端业务面、micro frontend、组件库、SDK package 或 buildable frontend entry，验证 project scaffold compliance：
+   - intake / requirement-analysis / spec 是否记录 scaffold-sensitive 信号、项目类型和候选发现证据
+   - spec / plan 是否记录选定脚手架或 starter、初始化命令 / 复制策略、拒绝候选理由和允许偏离范围
+   - 实现是否优先采用批准脚手架，或在已批准拒绝理由范围内自建
+   - 生成 / 复制后的目录、依赖、配置、脚本、入口、样式方案、请求层和测试配置是否符合脚手架决策
+   - 是否存在脚手架候选未知、发现范围缺失、手写 bootstrap 绕过合适脚手架、或执行阶段重新选择脚手架
 18.1. 如存在 architecture-design 或 frontend architecture quality constraints，验证 frontend architecture quality compliance：
    - architecture decision ids 是否被执行和留证
    - business capability owner 与 module boundary 是否清晰且未被局部实现改写

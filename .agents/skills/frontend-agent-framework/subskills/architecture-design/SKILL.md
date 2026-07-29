@@ -52,7 +52,7 @@ description: Stage subskill for code architecture design. Define frontend module
    - `../../references/state-machine.md`
    - `../../references/templates/architecture-design.md`
    - `../../references/policies/policy-index.md`
-   - 按 `policy-index.md` 的 `architecture-design` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `frontend-architecture.md`、`functional-programming.md`、`design-patterns.md`、`doc-writing.md`
+   - 按 `policy-index.md` 的 `architecture-design` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `frontend-architecture.md`、`functional-programming.md`、`design-patterns.md`、`doc-writing.md`；如 scoped work 为 greenfield，必须读取 `project-scaffold.md`
 2. 只在代码架构敏感型前端需求中使用本阶段。
    进入本阶段前，要求当前交付单元 spec 已通过 framework 自动审批：
    - 拆分 PRD 模块：`state.json.module_flow.modules.<current-module-id>.approvals.spec_approved=true`
@@ -120,7 +120,7 @@ description: Stage subskill for code architecture design. Define frontend module
 13. 公共逻辑抽取必须保持行为等价，不改变用户可见行为、接口语义、权限、校验、持久化或状态流转；若抽取会改变语义，回退到 `spec` 或前置确认 gate。
 14. 公共函数优先是纯函数或纯 mapper；请求、状态写入、导航、缓存、埋点、`localStorage`、`window.location`、`fetch` 等副作用必须留在显式 command / action / request / lifecycle 边界或通过依赖注入传入。
 15. 对新晋升的 shared API，设计必须要求 JSDoc traceability：使用 `@see` 或 `@example` 标明调用场景；广泛共享 helper 至少覆盖三个代表场景，或说明当前真实场景不足。
-16. 如果是 greenfield 场景，代码架构设计必须和已批准的脚手架或 starter 决策保持一致，并明确允许的偏离范围。
+16. 如果是 greenfield 场景，代码架构设计必须和已批准的脚手架或 starter 决策保持一致，并明确脚手架输出结构、保留 / 删除范围、允许偏离、目录 owner、依赖方向、配置边界和后续裁剪策略。
 17. 对每个架构影响决策写 Architecture Decision Record：decision id、问题、选择、备选方案、为什么是最小充分结构、依赖方向、state/data/side-effect owner、扩展缝、迁移清理义务和验证证据。
 18. 设计结果必须足够稳定，使当前交付单元的 `plan` 能把它和 framework-approved spec 一起当作上游输入，而不是在 `plan` 或 `execute` 阶段重新发明模块与类型结构。
 19. 拆分 PRD 工作必须以 framework-approved spec、`requirements/requirement-map.md` 和当前模块工件为范围来源，不得跨模块混写；direct-change、bugfix 或非拆分请求以 framework-approved spec、`request.md`、`artifacts/prd-snapshot.md` 和既有 code context 为范围来源。

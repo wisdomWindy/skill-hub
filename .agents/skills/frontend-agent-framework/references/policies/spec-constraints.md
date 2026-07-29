@@ -64,10 +64,12 @@ This policy defines the design constraints that must be decided or explicitly bo
 ### 7. Project Bootstrap and Scaffold Constraints
 
 - When the scoped work starts a project, app, package, or frontend surface from scratch, the spec must state whether a suitable project-type scaffold or starter already exists.
+- The spec must use `project-scaffold.md` discovery evidence before making this decision: source-stated starter, repository docs / scripts / monorepo generators, same-type sibling apps / packages, team templates, and only then external framework scaffold when allowed.
 - If a suitable scaffold exists, the spec must treat scaffold reuse as the default and record which scaffold will be used.
 - If the work will not use an available scaffold, the spec must record why the scaffold is unsuitable, unavailable, or too costly to adapt.
 - The spec must identify any approved deviations from the chosen scaffold, such as removed modules, replaced libraries, or structure changes that implementation is allowed to make.
 - The spec must not leave greenfield bootstrap strategy implicit for downstream plan or execute to guess.
+- Spec approval must fail if scaffold candidates are unknown, discovery scope is not recorded, or rejection reasons are vague.
 
 ## Downstream Contract
 

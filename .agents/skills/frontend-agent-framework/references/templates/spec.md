@@ -433,11 +433,17 @@ This section is required when the scoped work starts a project, app, package, or
 
 At minimum, describe:
 
+- scaffold-sensitive source signal and exact source wording
+- candidate discovery locations checked: source-stated starter, repository docs, package scripts, monorepo generators, same-type sibling apps / packages, team templates, and external framework scaffold only when allowed
+- candidate scaffolds / starters and match rationale
+- rejected candidates and concrete rejection reasons
 - whether a suitable project-type scaffold or starter already exists
 - which scaffold or starter will be used by default
 - if no scaffold will be used, why it is unsuitable, unavailable, or intentionally rejected
 - what approved deviations from the chosen scaffold are allowed during implementation
 - which bootstrap choices are fixed upstream and must not be re-decided in `plan` or `execute`
+
+Spec approval must fail when scaffold candidates are unknown, candidate discovery scope is missing, or scaffold rejection is only justified by convenience.
 
 ## `spec/clarifications.md` or `module-runs/<module-id>/spec/clarifications.md`
 

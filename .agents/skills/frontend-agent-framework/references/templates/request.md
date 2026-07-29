@@ -170,6 +170,7 @@ Required sections:
 - verbatim source evidence index
 - source summary
 - key business goals
+- greenfield scaffold sensitivity
 - explicit behavior constraints
 - closed-world product scope allowlist
 - forms, tables, displays, and interactions extracted from source
@@ -188,6 +189,23 @@ For direct-change requests, quote the user's active instruction verbatim and dis
 For direct-change requests, list every product-facing or business-semantic addition or modification authorized by the user's exact instruction. Anything not listed is `missing-source` or `out-of-scope`; repository code and neighboring behavior cannot add entries.
 
 For PRD-driven requests, record an intake-level preliminary list without extending it. `requirement-analysis` must validate and replace it with the durable closed-world allowlist before downstream design or spec.
+
+### `greenfield scaffold sensitivity`
+
+Required when the source creates, initializes, or starts from scratch a project, app, package, frontend surface, micro frontend, component library, SDK package, or buildable frontend entry.
+
+Document:
+
+- `greenfield_scaffold_sensitive`: `true`
+- exact source wording that triggered scaffold sensitivity
+- project type and target surface
+- known framework, build tool, routing, state, styling, component library, request layer, deployment, workspace, package, and ownership constraints
+- source-stated scaffold, starter, generator, template, sibling app, or monorepo command if any
+- missing scaffold information that must be discovered before `spec`
+- candidate discovery scope: docs, package scripts, monorepo config, existing sibling apps / packages, templates, generators, or team commands
+- human confirmation needed if multiple candidates have materially different stack, deployment, or maintenance consequences
+
+If no greenfield signal exists, write `不适用：not a project/app/package/frontend-surface creation request`.
 
 ### `explicit behavior constraints`
 

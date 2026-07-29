@@ -13,6 +13,7 @@ Required sections:
 - source inventory and reading stance
 - source grounding matrix
 - closed-world product scope allowlist
+- greenfield scaffold and bootstrap analysis
 - confirmed scope
 - out-of-scope and non-goals
 - confirmed decisions and invariants
@@ -36,6 +37,7 @@ Reducing follow-up questions means exposing hidden or unclear points concretely;
 Human confirmation must be front-loaded here: downstream `spec` and `plan` approval is automatic framework approval, so needs, questions, rules, ambiguous content, fuzzy content, and product decisions that require a person must be resolved, blocked, or explicitly classified before leaving requirement analysis.
 Source grounding must also be front-loaded here: material behavior, field, interaction, state rule, API contract, dependency, task basis, and acceptance basis must be classified before downstream stages use them.
 Business-semantic interpretation must start here. When a source describes displayed fields, table columns, detail blocks, links, tags, status labels, jump targets, emphasis, or other business-visible affordances, record what each item means in the workflow before downstream stages choose formatting, precision, component behavior, or styling.
+Greenfield scaffold interpretation must also start here for PRD-driven project / app / package / frontend-surface creation. Do not wait until `spec` or `execute` to discover whether an approved scaffold or starter exists.
 
 ### `user intent contract`
 
@@ -104,6 +106,28 @@ For each item, record:
 - downstream module or delivery unit
 
 Anything absent from this allowlist is not approved product content. If implementation would need it, classify it as `missing-source` and return to the human-confirmation gate instead of inferring it from code or convention.
+
+### `greenfield scaffold and bootstrap analysis`
+
+Required when the request creates, initializes, or starts from scratch a project, app, package, frontend surface, micro frontend, component library, SDK package, or buildable frontend entry.
+
+Document:
+
+- scaffold-sensitive source signal and exact source wording
+- project type, target runtime, workspace / package owner, framework constraints, build tool, deployment target, routing model, state management, component library, styling scheme, request layer, and test expectations when known
+- source-stated scaffold, starter, generator, template, sibling app, or monorepo command
+- scaffold discovery evidence from repository docs, root instructions, package scripts, monorepo config, templates, generators, and existing sibling apps / packages
+- candidate list with match rationale and risks
+- candidates rejected with concrete reasons
+- whether multiple viable candidates require human confirmation
+- downstream decision owner: can enter `spec`, must confirm first, or external information pending
+
+Rules:
+
+- A matching repository / team scaffold or sibling app baseline is the default starting point.
+- No scaffold found must list where discovery looked; absence cannot be assumed.
+- Do not let `spec`, `plan`, or `execute` hand-write bootstrap while scaffold candidates are unknown.
+- If using a scaffold would introduce product behavior or stack choices not in source, record the needed confirmation instead of silently adopting it.
 
 ### `confirmed scope`
 

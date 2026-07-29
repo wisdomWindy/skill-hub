@@ -104,8 +104,10 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - verification
 18. 如果 scoped work 为从 0 开始搭建项目、应用、包或前端业务面，计划必须把脚手架或 starter 落地拆成显式任务：
    - 先确认并应用 spec 中已通过 framework 自动审批的脚手架选择
+   - 记录初始化命令、复制来源或生成器入口，以及执行前需要读取的脚手架说明
    - 再拆脚手架裁剪、目录调整、依赖替换和初始化代码改造
    - 若不使用脚手架，必须把自建 bootstrap 的理由和范围写成任务约束
+   - 若 spec 未记录候选发现证据、选定脚手架或拒绝理由，不能批准 plan，必须回退到 spec
 19. 服务端有 TS 声明时优先复用；无 TS 声明时，保持服务端字段名并写成 TS 类型；proto 需说明复用生成类型还是从 proto 推导。
 20. 如 scoped work 涉及 TypeScript 或依赖 TypeScript 声明才能正确实现的 JavaScript，计划必须显式拆出：
    - 读取 governing `tsconfig` 与必要的 extends 链
@@ -290,7 +292,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - 如存在行为移除，计划已拆出该行为独占依赖闭包的清理与验证任务。
 - 如测试文件引用待改或待删生产代码，计划已把这些测试列为适配项，而不是把测试引用当作保留生产代码的依据。
 - API 对接项已写清 contract source、type strategy、adapter boundary、request-layer ownership。
-- 若 scoped work 为 greenfield，计划已把脚手架采用或拒绝及其落地改造拆成显式任务。
+- 若 scoped work 为 greenfield，计划已把脚手架采用或拒绝、初始化命令 / 复制策略、允许偏离、裁剪替换和验证任务拆成显式任务。
 - clean-code / pattern 决策已记录。
 - 每个任务已承接或细化 pattern-fit decision 和 pattern depth level；direct code、复用既有模式、轻量模式或引入模式的理由明确且与候选信号匹配。
 - 每个涉及 pattern 的任务已说明符合当前前端栈的语法实现形态，没有把前端代码规划成后端式 class hierarchy 或 manager / factory ceremony。
@@ -344,6 +346,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - 不能让 `execute` 自行补人工评审可通过性；代码改动必须在 plan 明确 diff scope、局部惯例、自审项、证据项和禁止无关改动边界。
 - 不能让 `execute` 自行补用户旅程、状态所有权、数据生命周期、异步竞态、交互韧性、性能边界、演进安全或测试证据。
 - 不能让 `execute` 自行补 page-design 已要求的用户旅程、信息架构、视觉层级、状态反馈、响应式、可访问性或 UX 风险控制；如 plan 无法承接这些设计合同，必须回退到 page-design 或 spec。
+- 不能让 `execute` 自行寻找、选择、拒绝或替换 greenfield 脚手架；脚手架决策缺失时必须回退到 spec。
 - 不能让 `execute` 自行理解用户真实意图或自行发现 forbidden interpretations。
 - 不能让 `execute` 在未规划功能链路、文件引用关系、调用方、副作用和影响面审查的情况下修改或移除既有代码。
 - 不能让 `execute` 自行发现行为移除后的 orphan helper、unused import、stale request wrapper、obsolete state、测试或注释残留。

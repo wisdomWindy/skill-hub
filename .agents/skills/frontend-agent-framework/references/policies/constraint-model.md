@@ -49,6 +49,7 @@ Use these families to decide where a new rule belongs. Use `policy-index.md` for
 - Code quality: clean-code, production-code-quality, functional-programming, design-patterns, expert-frontend-engineering.
 - Architecture: frontend-architecture, architecture-design, code-context.
 - Styling and components: ui-ux-design, frontend-components, vue-component-extraction, page-design, spec / plan / execute / verify / review.
+- Project bootstrap: project-scaffold, intake / requirement-analysis / spec / plan / execute / verify / review.
 - API and types: api-contracts, typescript-context, spec / plan / execute / verify / review.
 
 If a rule spans multiple families, put the detailed definition in the most specific policy and add only cross-family hooks elsewhere.
@@ -74,6 +75,7 @@ Completion requires these verdicts when applicable:
 - Required when adding or changing authored styling: `frontend styling compliance: pass`, `frontend styling assessment: pass`.
 - Required when touching backend integration: `API contract conformance: pass`, `API contract assessment: pass`.
 - Required when TypeScript context affects correctness: `TypeScript context compliance: pass`, `TypeScript context assessment: pass`.
+- Required when creating, initializing, or starting a project, app, package, frontend surface, micro frontend, component library, SDK package, or buildable frontend entry: `project scaffold compliance: pass`, `project scaffold assessment: pass`.
 
 Do not add a new verdict without updating the relevant template, subskill, completion rule, and this registry.
 
@@ -98,6 +100,7 @@ When constraints appear to conflict:
 - Expert-frontend-engineering coordinates end-to-end frontend concerns across state ownership, async correctness, interaction resilience, performance boundaries, evolution safety, and evidence. It should reference specific policies instead of duplicating them.
 - Field display semantics are owned by `expert-frontend-engineering.md` for business-visible behavior and by `frontend-components.md` for visual-state styling mechanics. Generic formatter use or interaction-only affordance cannot override source-grounded field contracts.
 - UI-UX-design owns page-design quality, user journey, information architecture, visual hierarchy, interaction confidence, responsive usability, accessibility design inputs, and UX risk. Frontend-components owns styling mechanics; vue-component-extraction owns Vue SFC extraction criteria and props / emits / slots boundaries; production-code-quality owns boundary UI states.
+- Project-scaffold owns greenfield scaffold discovery and bootstrap decisions. It can block execution when scaffold candidates are unknown, when a suitable scaffold was bypassed, or when hand-written bootstrap appears without an approved rejection decision.
 - API-contracts and TypeScript-context own contract/type sources; production-code-quality owns local type precision and null/failure handling.
 
 If a conflict materially changes behavior, scope, data semantics, API meaning, permissions, or user intent, roll back to the front-loaded confirmation gate instead of resolving it in `execute`.

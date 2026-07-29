@@ -103,6 +103,13 @@ description: Stage subskill for review. Review correctness, standards compliance
    - complexity budget 失控：新增文件、公开 API、跨模块 import、间接层级、响应式 fan-out 或迁移范围超过计划且未回退
    - migration、compatibility、fallback、feature flag 或 dual-path 代码没有 owner、cleanup trigger 或 rollback 面
    - 架构边界只能靠人工点击 happy path 验证，缺少结构证据、调用证据、依赖证据或测试 / 静态检查证据
+14.2. 如 scoped work 创建 / 初始化项目、应用、包、前端业务面、micro frontend、组件库、SDK package 或 buildable frontend entry，检查 project-scaffold policy；以下情况按 blocker 处理：
+   - intake / requirement-analysis 未识别 scaffold-sensitive greenfield 信号
+   - spec / plan 缺少候选发现范围、候选列表、选定脚手架、初始化命令 / 复制策略、拒绝理由或允许偏离范围
+   - 存在合适 repository / team scaffold、starter、生成器、模板或同类项目基线，但实现手写 bootstrap
+   - 拒绝脚手架的理由只是“手写更简单”“不需要”或其他无证据便利理由
+   - 复制同类项目时没有区分 scaffold baseline 与应删除的业务代码
+   - 执行阶段临时重新选择、替换或扩大脚手架偏离范围
 15. 检查 production-code-quality policy 是否被正确应用；以下情况按 blocker 处理：
    - 缺少先行类型契约，类型过宽，滥用 `any` / 类型断言，或应区分的 ID / token 没有 branded / nominal 区分且无合理拒绝理由
    - silent failure、吞错、忽略 rejected promise、无上下文错误提示、用默认成功掩盖失败

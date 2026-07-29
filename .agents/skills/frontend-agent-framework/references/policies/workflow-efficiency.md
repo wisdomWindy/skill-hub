@@ -12,8 +12,8 @@ Every request should carry a speed profile in `state.json.speed_profile` after i
 
 - `S0 trivial`: one localized behavior or cleanup, no new business rule, no API contract change, no shared abstraction, no user-facing flow redesign.
 - `S1 local`: one page / component / hook / composable / request path, limited existing-code chain, simple business logic, no cross-module behavior ownership.
-- `S2 scoped`: multiple files or one feature chain, material state / adapter / API / validation / removal cleanup / reuse decision.
-- `S3 broad`: PRD-driven, multi-module, cross-system, architecture-sensitive, migration-heavy, or unclear requirement boundaries.
+- `S2 scoped`: multiple files or one feature chain, material state / adapter / API / validation / removal cleanup / reuse decision, or greenfield work with a known repository scaffold and limited surface.
+- `S3 broad`: PRD-driven, multi-module, cross-system, architecture-sensitive, migration-heavy, unclear requirement boundaries, or greenfield work with unknown scaffold / stack / ownership / deployment constraints.
 
 Choose the lowest safe profile. If evidence shows wider impact, upgrade the profile immediately and record why. Do not downgrade profile to save time after risk has been found.
 
@@ -60,6 +60,8 @@ For `S0` / `S1` direct-change and bugfix work:
 - skip `page-design` unless layout, visual hierarchy, styling system choice, user journey, information architecture, feedback states, responsive behavior, accessibility, or interaction structure changes materially
 - skip `architecture-design` unless module boundaries, dependency direction, shared abstraction ownership, or cross-file collaboration changes materially
 - keep `spec`, `plan`, `execute`, `verify`, and `review`, but write compact artifacts and use scoped evidence
+
+Greenfield project / app / package / frontend-surface creation is never `S0` or `S1`. Use at least `S2`, and upgrade to `S3` when scaffold, stack, ownership, deployment, or source boundaries are unclear.
 
 For `S2` / `S3`, use the normal full-depth workflow.
 

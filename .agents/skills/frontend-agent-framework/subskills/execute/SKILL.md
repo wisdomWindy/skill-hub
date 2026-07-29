@@ -173,6 +173,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
 22. 发生上述回退时，先把触发证据和实际约束写入当前交付单元 `execution/changelog.md` 与 `artifacts/code-context.md`，再由主 workflow 继续 `architecture-design -> plan -> execute` 循环，直到架构设计稳定；如果修正会改变行为、scope、acceptance criteria、字段语义、权限语义、API 语义或 source-grounded spec meaning，必须先回退到 `spec` 修复行为合同。
 23. 如果 scoped work 为从 0 开始搭建项目、应用、包或前端业务面：
    - 先按已通过 framework 自动审批的 spec / plan 确认脚手架或 starter 选择
+   - spec / plan 必须包含候选发现证据、选定脚手架或 starter、拒绝候选理由、初始化命令 / 复制策略和允许偏离范围；缺任一项时回退到 spec / plan
    - 有合适脚手架时，优先基于该脚手架落地，而不是手写 bootstrap
    - 只有在 spec / plan 已明确记录脚手架不可用、不适配或改造成本不合理时，才允许自建初始化结构
    - 对脚手架的裁剪、替换和偏离必须受已批准工件约束，不能在执行时临时发明
@@ -255,7 +256,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
 - 如执行了公共抽取，已按 Anti-DRY 矩阵、共性分类、依赖注入 / 策略边界、JSDoc traceability 和反模式红线落地。
 - 若执行期曾发现架构设计与实际代码约束冲突，已留下可驱动 `architecture-design` 修正的证据。
 - 当前交付单元 `execution/changelog.md` 已包含 `frontend architecture quality execution notes`（如适用），足以让 verify / review 检查架构边界，而不是只验证 happy path。
-- 若 scoped work 为 greenfield，执行已按批准工件优先采用对应脚手架或已记录拒绝理由。
+- 若 scoped work 为 greenfield，执行已按批准工件优先采用对应脚手架或已记录候选发现证据、拒绝理由和允许偏离范围。
 - 如涉及样式变更，执行结果遵守 Tailwind CSS-style utility class、class 值长度、禁止隐藏过长 class 字符串的约束。
 - 新增常量均能说明其业务语义、约束、必要快照、可读性收益或真实复用价值；不存在只给一次性显然值换名的无意义常量。
 - 新增独立 helper / mapper / hook / utility 文件均能说明多个真实生产调用方或已批准边界理由；不存在单页面单调用方函数被无理由外置。
@@ -299,7 +300,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
 - 不能在无 adapter boundary 的情况下改名非 TS 后端字段。
 - 不能在未读取 governing `tsconfig` 与相关声明来源的情况下猜路径别名、全局类型、JSX 设定、module resolution 或现有 contract types。
 - 不能把“先把全仓 `.d.ts` 都读一遍”当作默认 TypeScript 上下文恢复策略。
-- 不能在存在合适脚手架且未被上游工件否决的情况下手写 greenfield bootstrap。
+- 不能在脚手架候选未知、发现范围缺失、存在合适脚手架且未被上游工件否决、或拒绝理由不充分的情况下手写 greenfield bootstrap。
 - 不能用 scoped CSS、CSS modules、Sass/Less、inline style object 或非 utility semantic class 承载 authored styling。
 - 不能保留过长 `class` / `className` / class binding 值，也不能用常量、map、computed、helper 或 import 变量隐藏过长 class 值。
 - 不能跳过任务跟踪。

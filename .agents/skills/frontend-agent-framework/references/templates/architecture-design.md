@@ -13,6 +13,7 @@ Required sections:
 - architecture objective
 - architecture scope and triggers
 - upstream inputs and assumptions
+- scaffold alignment and bootstrap boundaries
 - expert architecture decision records
 - business capability and ownership map
 - module boundary design
@@ -54,6 +55,22 @@ For each architecture-impacting decision, document:
 - extension seams created or rejected
 - migration and cleanup obligations
 - verification evidence required
+
+### `scaffold alignment and bootstrap boundaries`
+
+Required when the scoped work creates, initializes, or starts a project, app, package, frontend surface, micro frontend, component library, SDK package, or buildable frontend entry.
+
+Document:
+
+- approved scaffold / starter / generator / sibling baseline from spec
+- scaffold output structure that must be preserved
+- scaffold output that must be removed as unrelated sample or business code
+- approved deviations and why they are needed
+- directory, config, dependency, script, routing, style, request-layer, test, and build ownership after initialization
+- bootstrap decisions that plan / execute must not re-decide
+- architecture risks if scaffold assumptions differ from the current project type
+
+Do not use architecture-design to choose a different scaffold. If the approved scaffold decision is wrong or incomplete, roll back to `spec`.
 
 ### `business capability and ownership map`
 

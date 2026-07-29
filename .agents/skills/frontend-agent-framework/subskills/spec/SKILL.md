@@ -39,7 +39,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - `../../references/templates/spec.md`
    - `../../references/templates/code-context.md`
    - `../../references/policies/policy-index.md`
-   - 按 `policy-index.md` 的 `spec` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `source-grounding.md`、`spec-constraints.md`、`design-patterns.md`、`doc-writing.md`；如需要选择 compact artifact 或 context breadth，读取 `workflow-efficiency.md`
+   - 按 `policy-index.md` 的 `spec` 阶段映射读取本次 scoped work 适用的 policy 文件；默认至少读取 `source-grounding.md`、`spec-constraints.md`、`design-patterns.md`、`doc-writing.md`；如 scoped work 为 greenfield，必须读取 `project-scaffold.md`；如需要选择 compact artifact 或 context breadth，读取 `workflow-efficiency.md`
 2. 先消费 intake 工件；对 PRD 驱动拆分需求，必须先消费 `requirements/requirement-map.md` 与当前模块工件；如果存在当前交付单元的 `page-design`，则把它视为上游输入。`spec` 不消费 `architecture-design` 作为前置输入；代码架构设计在 framework-approved spec 之后执行。
 3. 把 `artifacts/prd-snapshot.md` 当作结构化抽取来使用；如果它或 requirement-splitting 工件比原始需求源更薄，必须回看原始 PRD/稳定引用。
 4. 产出：
@@ -140,10 +140,12 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - 哪些结构问题必须由 `architecture-design` 决定：业务能力边界、ownership map、state topology、data lifecycle、dependency rule matrix、extension seams、complexity budget、migration cleanup triggers、reuse candidate decisions。
    - 如果后续架构设计发现需要改变行为、scope、acceptance criteria 或 source-grounded spec meaning，必须回退到 `spec`，不能在 `architecture-design` 里直接改业务语义。
 22. 如果 scoped work 是从 0 开始搭建项目、应用、包或前端业务面，必须在 spec 中明确脚手架或 starter 决策：
-   - 优先判断是否存在合适的同类型项目脚手架
+   - 先消费 intake / requirement-analysis 中的 scaffold-sensitive 信号和候选发现证据
+   - 按 `project-scaffold.md` 判断是否存在合适的同类型项目脚手架、starter、生成器、模板、同类项目基线或 monorepo command
    - 有可复用脚手架时，默认复用并写明来源
    - 不复用时，必须记录不适配、不可用或改造成本不合理的原因
    - 允许偏离脚手架的范围也要提前写明
+   - 候选未知、发现范围缺失或多个候选存在关键技术 / 部署 / 维护分歧时，不能批准 spec，必须回退到前置确认或补充发现
 23. 如涉及后端接口：
    - 识别权威 contract source
    - 记录 direct contract consumption 还是 adapter boundary
@@ -226,7 +228,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 - 若上游包含前端 / 服务端职责拆分，spec 已承接该边界，且没有把服务端职责写成前端实现任务。
 - 若当前交付单元需要 architecture-design，spec 已明确切到 `stage=architecture-design`；若不需要，已明确切到 `stage=plan`。
 - 若存在重复语义逻辑，spec 没有把抽取或复用决策留给 plan / execute 自行判断。
-- 若 scoped work 为 greenfield，spec 已明确脚手架或 starter 决策及允许偏离范围。
+- 若 scoped work 为 greenfield，spec 已明确 scaffold-sensitive 来源、候选发现证据、选定脚手架或 starter、拒绝候选理由及允许偏离范围。
 - framework 已自动审批 spec，并记录其满足模板、政策、source grounding、source traceability、范围、需求口径和状态机门禁。
 - 拆分 PRD 模块已设置 `state.json.module_flow.modules.<current-module-id>.approvals.spec_approved=true`；direct-change、bugfix 或非拆分请求已设置 `state.json.approvals.spec_approved=true`。
 - `state.json.stage=architecture-design`（架构敏感时）或 `state.json.stage=plan`（非架构敏感时），且保留原有 `loop`。

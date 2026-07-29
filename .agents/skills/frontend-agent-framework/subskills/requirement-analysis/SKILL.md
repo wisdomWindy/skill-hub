@@ -43,7 +43,7 @@ description: Use when a PRD-driven frontend request needs developer-facing requi
    - `../../references/templates/request.md`
    - `../../references/templates/requirement-analysis.md`
    - `../../references/policies/policy-index.md`
-   - 按 `policy-index.md` 的 `requirement-analysis` 阶段映射读取本次需求适用的 policy 文件；默认至少读取 `source-grounding.md`、`user-intent.md`、`doc-writing.md`
+   - 按 `policy-index.md` 的 `requirement-analysis` 阶段映射读取本次需求适用的 policy 文件；默认至少读取 `source-grounding.md`、`user-intent.md`、`doc-writing.md`；当需求创建 / 初始化项目、应用、包、前端业务面、micro frontend、组件库、SDK package 或 buildable frontend entry 时，必须读取 `project-scaffold.md`
 2. 仅用于 PRD 驱动需求；bugfix 输入默认不走本阶段，除非主 skill 明确把缺陷提升为等价需求分析问题。
 3. 先消费 intake 工件；如果 `artifacts/prd-snapshot.md` 相比原始 PRD 丢失了关键业务约束、流程、字段、状态或依赖关系，必须回看原始 PRD 或稳定引用。
 4. 若原始 PRD 中显式引用了其他会改变范围判断的资料，必须补建“资料来源与阅读口径”：
@@ -128,20 +128,27 @@ description: Use when a PRD-driven frontend request needs developer-facing requi
    - 语义确定性：`confirmed`、`source-derived-safe`、`ambiguous`、`missing-source` 或 `external-interface-pending`
    常见失败包括把不同时间业务概念套成同一个时间格式、把需求强调做成仅交互态样式；这些只是语义错配示例，不是固定规则类别。
 21. 如果范围内存在多个页面、流程、表格、表单、系统边界或跨模块规则，必须明确记录它们为什么应该在下一阶段被拆开，或为什么应该保持在一个模块内。
-22. 可以在分析阶段给出 `page-design` / `architecture-design` 的 request-level signals，但不能替代 `requirement-splitting` 对具体模块路由的正式判定。
-23. 如果发现源文档存在歧义、模糊、冲突、遗漏或无从判断的业务语义，必须记录为开放问题并进入人工确认判断；不能靠常识补全，也不能为了让文档看起来完整而删掉不确定性。
-24. 必须对未决事项分级，不允许一律写成“待确认”：
+22. 如果需求创建 / 初始化项目、应用、包、前端业务面、micro frontend、组件库、SDK package 或 buildable frontend entry，必须完成 greenfield scaffold and bootstrap analysis：
+   - 记录触发脚手架敏感的来源原文
+   - 明确项目类型、目标运行面、workspace / package owner、技术栈、构建、部署、路由、状态、组件库、样式、请求层和测试约束中已知的信息
+   - 检查来源是否指定脚手架、starter、生成器、模板、同类项目基线或 monorepo command
+   - 按 `project-scaffold.md` 的 discovery order 记录候选发现范围和候选列表
+   - 对候选写明匹配理由、风险和拒绝原因；不能只写“无脚手架”而没有查找范围
+   - 多个候选存在技术栈 / 部署 / 维护后果差异时，必须进入人工确认判断；不能把选择留到 spec / plan / execute
+23. 可以在分析阶段给出 `page-design` / `architecture-design` 的 request-level signals，但不能替代 `requirement-splitting` 对具体模块路由的正式判定。
+24. 如果发现源文档存在歧义、模糊、冲突、遗漏或无从判断的业务语义，必须记录为开放问题并进入人工确认判断；不能靠常识补全，也不能为了让文档看起来完整而删掉不确定性。
+25. 必须对未决事项分级，不允许一律写成“待确认”：
    - `业务阻塞`：若不确认会影响业务流程、数据模型、权限、状态机、审核口径或职责边界，则不得静默带入 `spec`
    - `外部接口待补`：仅当缺的是外部系统接口文档、topic、鉴权细节、字段补充，并且需求主口径已稳定，才允许记录为后续通过 adapter / config / 预留 DTO 承接
    - `非阻塞`：不影响主链路 `spec` 起草，可在设计评审或实现前补齐
-25. 风险必须具体到触发条件和影响面，不能只写“存在风险”；每个高风险项至少写清：
+26. 风险必须具体到触发条件和影响面，不能只写“存在风险”；每个高风险项至少写清：
    - 风险来源
    - 可能出错的开发点
    - 影响页面 / 流程 / 系统
    - 后续 `spec`、`plan` 或实现阶段必须采取的保护方式
-25. 保留 `state.json.loop`，不重置、不改写。
-26. 本阶段不写 `requirements/requirement-map.md`，不写 `spec/plan/execution/verification/review` 工件，不写代码。
-27. 只有在核心来源可读、范围、来源锚定、前后端职责拆分、开发向细化、风险和阻塞分级已写清，且需要人工确认的需求、问题、规则、歧义内容、模糊内容、缺失来源和产品决策已解决或正确阻塞时，才把 `stage` 设为 `requirement-splitting`；若缺失核心需求来源、前后端责任边界不清、存在未分级的关键阻塞、存在未解决的人工确认项，或存在未处理的歧义 / 模糊 / 缺失来源内容，必须停在当前阶段并交由主 skill 处理门禁。
+27. 保留 `state.json.loop`，不重置、不改写。
+28. 本阶段不写 `requirements/requirement-map.md`，不写 `spec/plan/execution/verification/review` 工件，不写代码。
+29. 只有在核心来源可读、范围、来源锚定、前后端职责拆分、开发向细化、风险和阻塞分级已写清，且需要人工确认的需求、问题、规则、歧义内容、模糊内容、缺失来源、产品决策和脚手架候选分歧已解决或正确阻塞时，才把 `stage` 设为 `requirement-splitting`；若缺失核心需求来源、前后端责任边界不清、greenfield 脚手架候选未知、存在未分级的关键阻塞、存在未解决的人工确认项，或存在未处理的歧义 / 模糊 / 缺失来源内容，必须停在当前阶段并交由主 skill 处理门禁。
 
 ## 输出格式
 
@@ -157,6 +164,7 @@ description: Use when a PRD-driven frontend request needs developer-facing requi
   - 已确认口径 / confirmed decisions
   - 系统职责与边界
   - 前端 / 服务端职责拆分
+  - greenfield scaffold and bootstrap analysis（适用时）
   - 关键行为簇梳理
   - 面向开发者的行为细化
   - 隐含需求 / 隐藏假设暴露
@@ -180,6 +188,7 @@ description: Use when a PRD-driven frontend request needs developer-facing requi
 - 已把会影响 `spec` 口径的已确认决策显式写清。
 - 已把系统职责边界、项目边界或能力复用边界写清。
 - 已把前端需要做的、服务端需要做的、前后端共同确认的契约、外部接口待补项和阻塞归属显式写清。
+- 如需求创建 / 初始化项目、应用、包或前端业务面，已记录脚手架敏感信号、候选发现范围、候选列表、选型分歧和是否需要人工确认；没有把脚手架发现留给 `spec` / `plan` / `execute`。
 - 上游明确行为约束没有被压缩成无法驱动后续拆分的粗摘要。
 - 产物能让开发者按字段、状态、流程、权限、数据来源、失败处理、回归范围继续写 `spec`，而不是只能知道“需求大概是什么”。
 - 已把源文档中隐藏、不明确、相互冲突或会让开发者二次追问产品的问题显式列出，并说明影响。
@@ -207,6 +216,7 @@ description: Use when a PRD-driven frontend request needs developer-facing requi
 - 不能把相邻模块行为、样例请求内容、通用产品惯例或偏好实现当作新范围来源。
 - 不能在本阶段生成正式模块工件。
 - 不能写 spec、plan 或代码。
+- 不能把创建项目 / 应用 / 包 / 前端业务面的脚手架候选发现推迟到 spec、plan 或 execute。
 - 不能在存在歧义时用实现常识替代显式记录。
 - 不能把模糊内容包装成“按常规实现”或“后续实现自行判断”。
 - 不能把“业务阻塞”和“外部接口待补”混成一个模糊待确认列表。

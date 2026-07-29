@@ -240,6 +240,18 @@ The result must be `fail` if any diff item is missing from the reverse inventory
 - evidence reference
 - follow-up if failed
 
+`project scaffold compliance` is required when the scoped work creates, initializes, or starts a project, app, package, frontend surface, micro frontend, component library, SDK package, or buildable frontend entry. It must include:
+
+- result (`pass` or `fail`)
+- scaffold-sensitive source signal and project type checked
+- scaffold candidate discovery evidence checked
+- selected scaffold / starter, generator, template, sibling app baseline, or approved no-scaffold decision checked
+- initialization command / copy strategy checked
+- approved deviations checked against generated / initialized files
+- rejected-candidate reasons checked
+- hand-written bootstrap found or ruled out
+- follow-up if failed
+
 `API contract conformance` is required when the scoped work touches backend integration. It must include:
 
 - result (`pass` or `fail`)

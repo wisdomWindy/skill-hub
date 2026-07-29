@@ -203,6 +203,17 @@ Missing reverse-inventory items, broken original-source chains, code-fact-only p
 - maintainability findings: functions over 150 lines found or ruled out, giant mixed-responsibility functions found or ruled out, and magic numbers without meaningful constants found or ruled out
 - performance and memory findings: high-frequency events found or ruled out, debounce / throttle decision-table conformance when applicable, and side effects without cleanup functions found or ruled out
 - project convention consistency findings: component library, styling scheme, directory layout, import alias / relative path style, and technology-stack anchoring conformance
+
+`project scaffold assessment` is required when the scoped work creates, initializes, or starts a project, app, package, frontend surface, micro frontend, component library, SDK package, or buildable frontend entry. It must include:
+
+- result (`pass` or `fail`)
+- whether scaffold-sensitive detection happened in upstream artifacts
+- whether candidate discovery scope and evidence were sufficient
+- whether the selected scaffold / starter matched the project type and repository constraints
+- whether rejected candidates had concrete reasons
+- whether generated / copied structure stayed within approved deviations
+- whether hand-written bootstrap bypassed a suitable scaffold
+- required follow-up if failed
 - unauthorized technology-stack changes found or ruled out; if found, result must be `fail`, the issue must be marked as a blocker, and the implementation must be rewritten instead of accepted
 - required follow-up if failed
 
