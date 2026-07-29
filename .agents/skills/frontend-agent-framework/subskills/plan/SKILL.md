@@ -51,7 +51,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 若 `state.json.speed_profile` 为 `S0` / `S1`，使用 compact plan：保留必需章节与适用合同，不适用章节一行说明；任务数量保持最少，避免为单路径小改制造多任务、多流程图和重复政策复述。
 5. 所有任务都必须回溯到已通过 framework 自动审批的 spec。
    如存在 architecture-design，所有结构、文件、owner、依赖、复用、pattern、state/data topology、complexity budget 和 cleanup trigger 任务还必须回溯到 architecture-design。
-6. 每个任务必须带 source-grounding 标签与 spec 来源引用；没有来源锚定的内容不得进入 `plan/plan.md` 或 `plan/task-board.md`。
+6. 每个任务必须带 source-grounding 标签、spec 来源引用和预期 product-content delta。凡会新增或修改字段、文案、控件、交互、状态、默认值、校验、权限、导航、API / payload 语义、状态映射、埋点或验收行为，必须逐项引用 spec 的 closed-world product content allowlist；纯技术任务必须写 `product-content delta: none`。没有来源锚定或超出 allowlist 的内容不得进入 `plan/plan.md` 或 `plan/task-board.md`。
 7. 保持 spec 颗粒度：
    - `plan` 必须沿用 spec 的 function-complete behavior granularity
    - 不能用 plan 私自补产品行为
@@ -79,7 +79,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 10. 计划必须通过 execute-readiness 自检：
    - 是否每个任务都有精确业务功能点、业务规则、业务分支、字段语义、状态流、scope、文件 / 符号 owner、数据合同、实现步骤、验证方式和回退条件
    - 是否消除了 execute 需要猜测的业务规则、字段含义、列含义、接口、状态、错误文案、loading 边界、清理目标、测试目标或样式方案
-   - 是否明确哪些信息来自 approved spec，哪些来自代码事实，哪些是已批准假设，哪些必须阻塞
+   - 是否明确哪些信息来自 approved spec，哪些来自代码事实，哪些是已批准的纯技术假设，哪些必须阻塞；纯技术假设不得改变任何产品可见或业务语义
    - 是否每个 touched 展示字段都有字段级业务语义、格式、精度、空值和视觉状态合同；如果缺少语义依据、格式精度或强调状态，必须回退到 spec
    - 是否不存在“按现有逻辑”“按常规处理”“完善相关逻辑”“优化代码”等不能直接执行的模糊任务描述
    - 如果自检不通过，必须回退到 spec 或前置确认 gate，不能自动审批 plan
@@ -90,7 +90,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
    - 前后空白、连续空白、换行、粘贴内容、非法字符
    - 校验触发时机与报错时机
    若这些语义未在 spec 中定清，必须回退到 spec，不能由 plan 自行偷偷发明。
-12. 如果任何产品细节仍未知，显式写成 blocking clarification 或 framework-approved assumption；如果该未知项需要人工确认，不能在本阶段请求用户审批，必须回退到 `requirement-analysis`、`intake` 或 `bugfix-intake` 的前置确认 gate。
+12. 如果任何产品细节仍未知，必须写成 blocking clarification 并回退到 `requirement-analysis`、`intake` 或 `bugfix-intake` 的前置确认 gate。Framework-approved assumption 只允许可逆、非用户可见且不改变业务、数据、交互、校验、权限、文案或 API 语义的技术选择。
 13. 如果计划需要的内容只有常规做法、相邻模块、样例内容或偏好实现支撑，必须回退到 spec 或前置确认 gate，不能在 plan 阶段补成任务。
 14. 如果 PRD 明明有细节而 spec 缺失，视为 spec 质量问题，回退到 spec。
 15. 如果 requirement-splitting 已经拆出了模块与功能单元，当前模块计划只能覆盖当前模块，不得把多个模块重新压成一个黑盒计划。
@@ -278,6 +278,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - plan 已通过字段展示语义自检，明确到 execute 不需要猜测字段业务含义、格式精度、空值展示、点击目的、强调原因、默认态或 hover / focus / active / disabled 视觉状态。
 - 任务颗粒度与已通过 framework 自动审批的 spec 保持一致，不出现产品含义漂移。
 - 每个任务都有 source-grounding 标签与 spec 来源引用，没有未授权扩展。
+- 每个任务都声明 product-content delta；所有非 `none` 条目均逐项映射到 spec allowlist 和原始需求或人工确认，没有用代码事实补产品范围。
 - plan 没有把 missing-source、相邻模块、样例内容或常规做法包装成执行任务。
 - `execute` 无需猜测表单字段、表格列、展示字段、交互效果、loading 结束条件。
 - `execute` 无需猜测看似同类字段是否应使用同一展示方式，也无需猜测可点击 / 高亮字段的业务强调应落在默认态还是交互态。
@@ -342,6 +343,7 @@ description: Stage subskill for planning. Convert the framework-approved spec in
 - 不能让 `execute` 自行补 code-review checklist 合同；生产代码改动必须在 plan 先完成健壮性、可维护性、性能与内存、项目规范一致性预检。
 - 不能让 `execute` 自行补人工评审可通过性；代码改动必须在 plan 明确 diff scope、局部惯例、自审项、证据项和禁止无关改动边界。
 - 不能让 `execute` 自行补用户旅程、状态所有权、数据生命周期、异步竞态、交互韧性、性能边界、演进安全或测试证据。
+- 不能让 `execute` 自行补 page-design 已要求的用户旅程、信息架构、视觉层级、状态反馈、响应式、可访问性或 UX 风险控制；如 plan 无法承接这些设计合同，必须回退到 page-design 或 spec。
 - 不能让 `execute` 自行理解用户真实意图或自行发现 forbidden interpretations。
 - 不能让 `execute` 在未规划功能链路、文件引用关系、调用方、副作用和影响面审查的情况下修改或移除既有代码。
 - 不能让 `execute` 自行发现行为移除后的 orphan helper、unused import、stale request wrapper、obsolete state、测试或注释残留。

@@ -57,7 +57,7 @@ Efficiency may change artifact density, context breadth, and command selection. 
 For `S0` / `S1` direct-change and bugfix work:
 
 - skip PRD-only `requirement-analysis` and `requirement-splitting`
-- skip `page-design` unless layout, visual hierarchy, styling system choice, or interaction structure changes materially
+- skip `page-design` unless layout, visual hierarchy, styling system choice, user journey, information architecture, feedback states, responsive behavior, accessibility, or interaction structure changes materially
 - skip `architecture-design` unless module boundaries, dependency direction, shared abstraction ownership, or cross-file collaboration changes materially
 - keep `spec`, `plan`, `execute`, `verify`, and `review`, but write compact artifacts and use scoped evidence
 

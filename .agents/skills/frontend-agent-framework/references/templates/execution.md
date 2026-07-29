@@ -15,6 +15,7 @@ Required sections:
 - self-healing execution notes
 - task-board updates
 - changed files and owned symbols
+- introduced-content provenance ledger
 - implementation decisions
 - expert frontend engineering execution notes
 - frontend architecture quality execution notes
@@ -57,6 +58,22 @@ Document:
 - behavior each changed symbol owns
 - production callers retained or removed
 - test files adapted because behavior changed
+
+### `introduced-content provenance ledger`
+
+Build this ledger from the actual code diff, not from memory or the plan summary. Enumerate every added or changed product-facing or business-semantic item, including fields, copy, controls, interactions, branches, states, defaults, validation, permissions, navigation, API or payload semantics, status mappings, analytics, and acceptance behavior.
+
+For each item, document:
+
+- file, symbol, and changed hunk
+- introduced or changed content
+- plan task and product-content allowlist item
+- exact original requirement reference or explicit confirmation record
+- result: `authorized`, `removed`, or `rollback-required`
+
+Also list technical-only hunks with `product-content delta: none` and their `code-fact-backed` constraint or approved cleanup obligation. An empty ledger is allowed only when the diff contains no product-facing or business-semantic change.
+
+Do not edit upstream artifacts after implementation to make an unapproved item appear authorized. Remove the item or roll back before continuing.
 
 ### `TDD evidence or documented exception`
 

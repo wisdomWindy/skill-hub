@@ -108,10 +108,15 @@ Required fields for each acceptance item:
 
 - result (`pass` or `fail`)
 - checked source-grounding labels from spec and plan
-- implementation behavior that was confirmed to map back to source-backed, code-fact-backed, confirmed-decision, or safe source-derived items
+- reverse diff inventory of every added or changed field, copy item, control, interaction, branch, state, default, validation, permission, navigation target, API / payload semantic, status mapping, analytics event, and acceptance behavior
+- per-item mapping to the plan product-content allowlist and exact original requirement or explicit confirmation record
+- technical-only hunks marked `product-content delta: none`, with evidence that code facts only constrained behavior-preserving implementation
+- confirmation that downstream artifacts did not retroactively manufacture authority for code already written
 - ungrounded behavior, neighboring-module expansion, sample-content expansion, or convention-based expansion found or ruled out
 - evidence reference
 - follow-up if failed
+
+The result must be `fail` if any diff item is missing from the reverse inventory, lacks original-source or confirmation authority, relies only on code facts / tests / conventions for product semantics, or was justified through post-hoc artifact edits.
 
 `design-pattern compliance` is required for every delivery unit. It must include:
 
@@ -148,6 +153,7 @@ Required fields for each acceptance item:
 
 - result (`pass` or `fail`)
 - user journey integrity checks
+- page-design UI / UX contract checks when a page-design artifact exists: information architecture, visual hierarchy, feedback states, responsive behavior, accessibility inputs, and UX risk controls
 - field-level business display semantics checked or delegated to `field display semantics compliance`
 - state ownership and data lifecycle checks
 - async correctness checks for loading, dedupe, cancellation, stale responses, race semantics, idempotency, and retry when applicable

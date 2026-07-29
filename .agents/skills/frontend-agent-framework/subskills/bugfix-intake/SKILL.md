@@ -58,8 +58,8 @@ description: Stage subskill for defect intake. Normalize a Feishu/Lark project d
 9. 创建 `docs/requests/<request-id>/` 标准工作区。
 10. 只写 bugfix intake 工件，不写 `spec/spec.md`，不写代码。
 11. 在 `request.md` 中写入 bugfix 目标和初始 done signal。
-12. 归一化缺陷内容，输出为下游 `spec/plan` 可消费的标准工件。
-13. 本阶段是 bugfix 的 source-grounding 与人工确认前置 gate：observed behavior、expected behavior、复现范围和受影响模块是主来源；仓库事实用于定位根因、影响面和回归面，不能扩展成未要求的重构或产品行为变更。
+12. 归一化缺陷内容，输出为下游 `spec/plan` 可消费的标准工件。必须保留 verbatim defect evidence index，记录 observed / expected behavior、复现范围、受影响模块和验收描述的原文或稳定来源锚点；归纳后的问题描述不能成为独立授权来源。
+13. 本阶段是 bugfix 的 source-grounding 与人工确认前置 gate：根据缺陷原文建立 closed-world fix scope allowlist。Observed behavior、expected behavior、复现范围和受影响模块是主来源；仓库事实用于定位根因、影响面、技术修复与依赖清理，不能扩展成未要求的重构、产品行为、字段、文案、校验、权限、导航、API 语义或 UX 改造。
 14. 如果 observed behavior、expected behavior、复现范围、修复目标、禁止解释、来源依据、歧义内容、模糊内容或完成条件仍需用户 / 缺陷来源确认，必须停在 bugfix-intake 并记录阻塞原因；不能把确认推迟到 `spec` 或 `plan`。
 15. 初始化 `state.json.speed_profile`，按 `workflow-efficiency.md` 选择最低安全档位；单点缺陷默认从 `S1 local` 起评估，只有影响面清楚且无新业务规则 / API / 架构风险时才允许 `S0 trivial`。
 16. 初始化 `state.json.loop`，并把 `stage` 设为 `spec`。
@@ -94,6 +94,7 @@ description: Stage subskill for defect intake. Normalize a Feishu/Lark project d
 - 下游标准摘要已写入 `artifacts/prd-snapshot.md`。
 - 需要人工确认的缺陷语义、修复目标、歧义 / 模糊内容或完成条件已在 bugfix-intake 阶段解决或阻塞，没有推迟到 `spec` / `plan`。
 - 已区分缺陷来源事实、代码事实、确认决定、缺失来源和非范围内容，没有把 bugfix 扩展成未确认的产品改造。
+- 已保留 verbatim defect evidence index 并建立 closed-world fix scope allowlist；所有允许的行为变化均能直接追溯到缺陷原文或人工确认。
 - `state.json.stage=spec`。
 - `state.json.loop` 已按框架规定形状初始化。
 - `state.json.module_flow=null`。

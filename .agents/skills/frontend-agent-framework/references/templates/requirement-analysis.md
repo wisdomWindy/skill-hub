@@ -12,6 +12,7 @@ Required sections:
 - user intent contract
 - source inventory and reading stance
 - source grounding matrix
+- closed-world product scope allowlist
 - confirmed scope
 - out-of-scope and non-goals
 - confirmed decisions and invariants
@@ -66,7 +67,7 @@ Document the authority basis for every material requirement element.
 Use these labels:
 
 - `source-backed`: directly stated in an authoritative source
-- `code-fact-backed`: directly required or constrained by scoped repository code facts
+- `code-fact-backed`: a technical constraint, compatibility obligation, dependency cleanup, or behavior-preserving fact required by scoped repository code; it cannot authorize new product-facing or business-semantic content
 - `confirmed-decision`: explicitly confirmed and recorded
 - `source-derived`: a narrow consequence of a source-backed item where every plausible interpretation leads to the same downstream result
 - `missing-source`: not supported enough to define behavior
@@ -83,11 +84,26 @@ For each item, record:
 
 Rules:
 
-- Only `source-backed`, `code-fact-backed`, `confirmed-decision`, and safe `source-derived` items may drive downstream behavior.
+- Only `source-backed`, `code-fact-backed`, `confirmed-decision`, and safe `source-derived` items may drive downstream work, but new product-facing or business-semantic content specifically requires `source-backed` or `confirmed-decision` authority.
 - `source-derived` cannot introduce new fields, states, interactions, validations, API requirements, acceptance criteria, modules, or product semantics.
+- `code-fact-backed` cannot promote existing neighboring behavior, tests, defaults, copy, validation, or component conventions into current product scope.
 - `missing-source` items must become clarifications, blockers, external-interface pending items, or non-scope notes.
 - `out-of-scope` items must be listed explicitly when they are likely to be inferred from adjacent modules, conventions, or sample content.
 - Do not use general convention, neighboring modules, or preferred implementation style as source authority for new scope.
+
+### `closed-world product scope allowlist`
+
+List every product-facing or business-semantic item that downstream implementation may add or change, including fields, copy, controls, interactions, states, defaults, validation, permissions, navigation, API or payload semantics, status mappings, analytics, and acceptance behavior.
+
+For each item, record:
+
+- item identifier and category
+- exact requirement wording and source section, or explicit confirmation owner and record
+- authorized behavior and boundaries
+- nearby or conventional alternatives that are not authorized
+- downstream module or delivery unit
+
+Anything absent from this allowlist is not approved product content. If implementation would need it, classify it as `missing-source` and return to the human-confirmation gate instead of inferring it from code or convention.
 
 ### `confirmed scope`
 
@@ -128,7 +144,7 @@ Required when the source touches displayed fields, table columns, detail fields,
 For each material item, document:
 
 - source item: field, column, label, UI copy, business term, interaction, or affordance
-- source evidence: exact wording, surrounding section, workflow step, user action, acceptance bullet, API / DTO clue, or scoped code fact
+- authorizing source evidence: exact requirement wording, surrounding section, workflow step, user action, acceptance bullet, or explicit confirmation record; API / DTO clues and scoped code facts may support interpretation but cannot independently authorize the user-visible consequence
 - business meaning: what the item means in this feature's business process, not just its raw data type, field name, or neighboring implementation pattern
 - user-visible consequence: what the meaning implies for display precision, empty / invalid / unknown value behavior, clickability, emphasis, and default / interaction / disabled / permission states
 - certainty: `confirmed`, `source-derived-safe`, `ambiguous`, `missing-source`, or `external-interface-pending`

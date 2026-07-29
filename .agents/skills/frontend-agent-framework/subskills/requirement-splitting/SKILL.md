@@ -70,7 +70,7 @@ description: Stage subskill for requirement splitting. Normalize a PRD-driven re
    - 哪些模块在 framework-approved `spec` 后需要 `architecture-design`
    - 哪些模块可以在 `spec` 后直接进入 `plan`
    - 模块顺序执行次序
-15. 如果源文档存在信息不一致、缺失或没有来源支撑的相邻扩展，记录开放问题、missing-source 或 out-of-scope；不要靠猜测补全。
+15. 将 requirement-analysis 的 closed-world product scope allowlist 按模块原样分配并保留需求原文或人工确认引用；不能在拆分时新增产品内容、改写授权范围或用代码事实补产品语义。如果源文档存在信息不一致、缺失或没有来源支撑的相邻扩展，记录开放问题、missing-source 或 out-of-scope；不要靠猜测补全。
 16. 根据拆分结果初始化 `state.json.module_flow`：
    - `execution_mode=sequential`
    - `current_module_id` 指向第一个模块
@@ -111,6 +111,7 @@ description: Stage subskill for requirement splitting. Normalize a PRD-driven re
 - requirement-analysis 中确认的范围、非目标、前端 / 服务端职责拆分、依赖与拆分依据已被承接，而不是被本阶段忽略。
 - 每个模块工件都能回溯到原始需求文档对应内容。
 - 每个模块工件都承接 requirement-analysis 的来源锚定标签，没有把 missing-source 或 out-of-scope 内容拆成下游模块范围。
+- 每个模块工件都承接属于本模块的 closed-world product scope allowlist，且每项仍可直接追溯到需求原文或人工确认。
 - 每个发生过格式归一化的模块都同时保留了原始内容快照与 Markdown 归一化副本。
 - 原始内容中的非 Markdown 兼容格式已被转换为 Markdown 可识别格式或等价结构化说明。
 - 显式字段、列、展示、交互、状态、流程要求没有在拆分过程中丢失。

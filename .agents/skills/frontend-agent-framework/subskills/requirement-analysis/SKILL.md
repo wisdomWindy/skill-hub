@@ -65,7 +65,8 @@ description: Use when a PRD-driven frontend request needs developer-facing requi
    不能把服务端职责默认为前端实现，也不能把前端展示、适配、交互责任笼统推给服务端。
 7. 如果上游已经通过需求确认、开发分析文档或稳定决议给出了明确口径，必须提炼为“已确认口径 / confirmed decisions”，避免下游 `spec` 再重复发明约束。
 8. 建立 source-grounding matrix，把每个材料性范围、行为、字段、交互、状态规则、接口契约、依赖、验收依据分类为 `source-backed`、`code-fact-backed`、`confirmed-decision`、`source-derived`、`missing-source` 或 `out-of-scope`。
-9. `source-derived` 只能记录所有合理解释都会导向同一结果的窄推导，不能新增业务行为、字段、状态、交互、校验、API、验收标准或模块。
+   - 同时建立 closed-world product scope allowlist。每个允许下游新增或修改的字段、文案、控件、交互、状态、默认值、校验、权限、跳转、API / payload 语义、状态映射、埋点和验收行为，都必须引用需求原文或人工确认记录。
+9. `code-fact-backed` 只能约束技术实现、兼容、依赖闭包清理或行为保持，不能独立授权产品可见内容或业务语义；`source-derived` 只能记录所有合理解释都会导向同一结果的窄推导，不能新增业务行为、字段、状态、交互、校验、API、验收标准或模块。
 10. 对相邻模块、样例请求、常规做法或偏好实现中可能诱导模型扩展的内容，必须写进 `out-of-scope` 或 clarification，而不是默认纳入范围。
 11. 产出：
    - `analysis/requirement-analysis.md`
@@ -172,6 +173,7 @@ description: Use when a PRD-driven frontend request needs developer-facing requi
 - `analysis/requirement-analysis.md` 已存在。
 - 已记录原始来源、引用资料和阅读口径；若有未读取资料，已写清影响。
 - 已建立来源锚定矩阵，并区分 source-backed、code-fact-backed、confirmed-decision、source-derived、missing-source 和 out-of-scope 内容。
+- 已建立 closed-world product scope allowlist；每个允许新增或修改的产品可见内容和业务语义都有需求原文或人工确认记录，代码事实没有被用来创造产品范围。
 - 没有把常规做法、相邻模块、样例内容或偏好实现扩展成本次需求范围。
 - 当前请求范围与非目标已被显式写清。
 - 对容易被表面满足的请求，已写清用户实际目标、禁止解释、成功标准和后续检查方式。

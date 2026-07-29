@@ -8,7 +8,7 @@
 ## `spec/spec.md` or `module-runs/<module-id>/spec/spec.md`
 
 When `requirements/requirement-map.md` exists, treat it as a required upstream input for PRD-driven requests and preserve its module boundaries, source traceability, and carry-forward checklist in the spec.
-When `design/page-design.md` or `module-runs/<module-id>/design/page-design.md` exists, treat it as a required upstream input and carry its layout, hierarchy, styling, and interaction decisions into the spec instead of redefining them from scratch.
+When `design/page-design.md` or `module-runs/<module-id>/design/page-design.md` exists, treat it as a required upstream input and carry its user journey, information architecture, layout, visual hierarchy, styling, feedback-state, responsive, accessibility, and interaction decisions into the spec instead of redefining them from scratch.
 `architecture-design` runs after framework-approved spec. Do not treat `design/architecture-design.md` as a normal upstream input to spec; if a later architecture pass proves the spec behavior or scope is wrong, roll back to spec and repair it explicitly.
 The acceptance criteria must function as the request's operational goal contract: concrete, observable, and preferably machine-checkable rather than subjective.
 The spec must not expand source material. Every material behavior, field, interaction, state rule, API contract, dependency, acceptance criterion, and implementation constraint must be source-backed, code-fact-backed, confirmed, or safely source-derived.
@@ -27,6 +27,7 @@ Required sections:
 - user intent contract
 - user flow
 - page and module design
+- UI / UX design contract
 - frontend styling constraints
 - field display semantics and interaction visual-state contracts
 - function-complete behavior breakdown
@@ -86,7 +87,8 @@ For each material spec item, record:
 
 - spec item
 - grounding label: `source-backed`, `code-fact-backed`, `confirmed-decision`, or safe `source-derived`
-- source artifact and section, code fact, or confirmation owner
+- whether the item is product-facing or business-semantic
+- exact original requirement wording and section, code fact, or confirmation owner
 - upstream requirement-analysis or requirement-splitting reference when applicable
 - downstream plan obligation
 
@@ -94,8 +96,11 @@ Rules:
 
 - Do not write `missing-source` items as approved behavior.
 - Do not turn adjacent modules, sample request content, or conventions into requirements without confirmation.
+- A product-facing or business-semantic item is approvable only when its authorizing label is `source-backed` or `confirmed-decision`; `code-fact-backed` and `source-derived` may only constrain its implementation.
+- A reference to requirement-analysis, requirement-splitting, page-design, or another downstream artifact is insufficient unless that artifact retains an exact trace to the original requirement or confirmation record.
 - `source-derived` items must explain why every plausible interpretation leads to the same spec, plan, implementation, and verification result.
 - If the source is missing for material behavior, put it in `spec/clarifications.md` and roll back to the front-loaded confirmation gate when it affects scope, behavior, data semantics, permissions, state flow, frontend/server responsibility, API contract meaning, validation, acceptance, or user intent.
+- Include a closed-world product content allowlist covering every approved field, copy item, control, interaction, state, default, validation, permission, navigation target, API / payload semantic, status mapping, analytics event, and acceptance behavior. Anything absent is forbidden from implementation until upstream confirmation.
 
 ## `workflow efficiency profile`
 
@@ -389,9 +394,26 @@ For text input controls, the spec must not stop at PRD-explicit constraints only
 - how leading whitespace, trailing whitespace, consecutive whitespace, line breaks, pasted content, and illegal characters are handled
 - when validation and error presentation are triggered, such as during input, on blur, or on submit
 
-If any material detail is unknown, record it in `spec/clarifications.md` and reference the approved assumption or open question directly from the spec.
+If any material product or business detail is unknown, record it in `spec/clarifications.md` as `missing-source` and return it to the front-loaded confirmation gate. Framework assumptions are allowed only for reversible, non-user-visible technical choices that preserve all approved semantics.
 If the source module files already contain explicit fields, columns, interactions, states, or workflow rules, the spec must carry them forward instead of collapsing them into higher-level prose.
 If a detail is not in source, code facts, or confirmed decisions, the spec must not invent it to make the behavior look complete.
+
+## `UI / UX design contract`
+
+Required when `page-design` exists or when the scoped work materially changes user-facing layout, visual hierarchy, interaction structure, feedback states, responsive behavior, or accessibility.
+
+Carry forward the approved page-design decisions without re-solving them in spec. At minimum, document:
+
+- user journey: role, entrypoint, task intent, primary decision, primary action, completion signal, and recovery path
+- information architecture: page regions, business grouping, reading order, operation order, progressive disclosure, and cross-section dependencies
+- visual hierarchy: primary content, primary action, secondary action, destructive action, metadata, warning, status, empty-space, density, and emphasis rules
+- interaction confidence: disabled reason, confirmation, cancellation, retry, loading ownership, success feedback, failure recovery, dirty state, focus restoration, and keyboard path when material
+- feedback state contract: empty, filtered empty, loading, section loading, error, permission, readonly, validation, success, stale data, and pending async states that implementation must preserve
+- UX writing stance: empty-state guidance, validation specificity, system failure message, success next step, destructive warning, and disabled / permission-denied explanation
+- responsive and accessibility contract: overflow behavior, toolbar wrapping, table scroll, modal / drawer sizing, touch target risk, color contrast risk, non-color-only signaling, semantic control choice, focus order, and error association
+- UX risk controls: likely user mistakes, overload points, hidden dependencies, irreversible actions, ambiguous labels, scanability risks, and approved mitigations
+
+Do not use this section to add new product behavior, fields, actions, permissions, validation rules, or acceptance criteria beyond source authority. If better UX requires such a decision, record it in `spec/clarifications.md` and route to the front-loaded confirmation gate when it affects visible behavior or acceptance.
 
 ## `frontend styling constraints`
 

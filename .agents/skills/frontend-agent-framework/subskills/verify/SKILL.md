@@ -43,7 +43,7 @@ description: Stage subskill for verification. Validate the implementation agains
 4.1. 按 `self-healing-loop.md` 做自愈验证：把发现项归类为 requirement-mismatch、plan-gap、architecture-gap、logic-error、syntax-type-error、runtime-error、code-organization-error、maintainability-error、technical-debt-blocker，并为每个 blocker 写明自动回流目标。
    - 必须检查 bounded-loop 限制：当前交付单元 self-healing iteration 不得超过 7；同一 blocker 在同一 owning stage 连续失败不得超过 2 次；同一 blocker 总失败不得超过 3 次；本轮必须产生新证据、新修复、更窄诊断或升级。
    - 如果超过上限或本轮无进展，不能继续回流修复，必须记录 `self-healing loop compliance: fail` 并要求主 skill 设置 `loop.state=blocked`。
-5. 验证实现行为是否全部回溯到 framework-approved spec / plan 的 source-grounding 条目，不能接受无来源行为、相邻模块扩展、样例内容扩展或常规做法扩展。
+5. 不依赖 execution 自述，从实际 diff 反向枚举所有新增或修改的字段、文案、控件、交互、分支、状态、默认值、校验、权限、导航、API / payload 语义、状态映射、埋点和验收行为；逐项核对 plan product-content allowlist，并继续追溯到需求原文或人工确认。技术 hunk 必须验证为 `product-content delta: none`，且代码事实只约束行为保持的实现。任何漏项、无原始授权、仅靠代码事实 / 测试 / 相邻模块 / 常规做法授权产品语义，或实现后才补工件的情况，都必须令 `source grounding compliance: fail` 并回流 owning stage。
 6. 验证 spec 与 plan 是否在实现范围内保持同一 function-complete granularity。
 7. 验证 pattern-fit decision 是否在 spec / plan 中存在并被实现遵守：
    - 每个交付单元都必须有 `direct code` / `reuse existing pattern` / `adapt lightweight pattern` / `introduce pattern` 决策
@@ -91,6 +91,7 @@ description: Stage subskill for verification. Validate the implementation agains
    - touched list / async operation / form input 是否具备空状态、loading 状态、错误状态和终止条件
 18. 如 scoped work 新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，验证 expert frontend engineering compliance：
    - 用户旅程是否覆盖入口、前置、可见状态、成功、失败、重试、取消和交接
+   - 如存在 page-design，是否按其 UI / UX design contract 验证信息架构、视觉层级、状态反馈、响应式、可访问性和 UX 风险控制；不能只验证功能可点击
    - touched 展示字段是否逐字段符合 spec / plan 的业务语义、展示格式、精度和空值规则；业务含义不同的字段是否没有被通用 formatter 或字段名相似性错误合并
    - 链接、跳转字段、高亮 / 强调字段是否符合 spec / plan 的业务目的、默认态、hover、focus、active、visited、disabled 视觉合同；业务强调是否没有被误实现为单纯 hover 效果
    - 状态 owner 与数据生命周期是否清晰，没有重复 writable state 或 derived state 误存
@@ -224,6 +225,7 @@ description: Stage subskill for verification. Validate the implementation agains
 - 不能把 source grounding compliance 当作默认成立而不写 pass/fail。
 - 不能把 design-pattern compliance 当作默认成立而不写 pass/fail。
 - 不能接受无法回溯到 framework-approved spec 的实现行为。
+- 不能只检查 spec / plan 是否写了来源；必须从实际 diff 反向证明每个产品内容增量均有需求原文或人工确认，且不存在事后补来源。
 - 不能接受从常规做法、相邻模块、样例内容或个人偏好中扩展出来的实现行为。
 - 不能在实现只满足字面要求但违反用户实际目标时判定验证通过。
 - 不能在缺少变更前链路审查、变更后链路复查，或仍存在缺环、多余环节、重复路径、冲突路径、未授权邻近功能影响时判定验证通过。

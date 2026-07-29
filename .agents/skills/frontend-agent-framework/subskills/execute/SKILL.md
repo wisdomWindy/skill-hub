@@ -45,7 +45,8 @@ description: Stage subskill for execution. Implement only framework-approved tas
 3. 仅实现已通过 framework 自动审批的任务。
    - 按 `state.json.speed_profile` 控制上下文范围：`S0` / `S1` 只读取目标闭包内文件、直接调用方、相关测试和必要契约；`S2` / `S3` 才扩大结构扫描。若发现实际影响超出 profile，先更新工件并回退到 `plan`。
 4. 把 spec 与 plan 视为唯一实现合同。
-5. 只实现带 source-grounding 标签并已进入 framework-approved plan 的任务；如果执行中发现无来源行为、相邻模块扩展、样例内容扩展或常规做法扩展，停止并回退到 `plan` 或前置确认 gate。
+5. 只实现带 source-grounding 标签并已进入 framework-approved plan 的任务。写入代码前先核对任务的 product-content delta；写入后从实际 diff 逐项建立 introduced-content provenance ledger，枚举新增或修改的字段、文案、控件、交互、分支、状态、默认值、校验、权限、导航、API / payload 语义、状态映射、埋点和验收行为，并映射到 plan allowlist 与需求原文或人工确认。纯技术 hunk 必须标记 `product-content delta: none` 并引用技术约束或清理义务。
+   如果执行中发现无来源行为、超出 allowlist 的内容、相邻模块扩展、样例内容扩展或常规做法扩展，先移除该内容或停止并回退到 `plan` / 前置确认 gate。禁止代码写完后修改上游工件来补造来源。
 6. 如果 plan 缺少业务功能点、业务规则、条件分支、字段语义、权限 / 可见性、校验口径、错误文案、关键字段、列、交互、状态、loading 结束条件、展示字段格式精度或交互视觉状态，停止执行并回退到 `plan`。
    同样，如果 plan 没有明确目标文件、目标符号、数据合同、状态流、实现顺序、清理对象或验证命令，停止执行并回退到 `plan`，不能边写边补猜。
 7. 如果 spec 与 plan 在行为颗粒度或产品含义上冲突，停止执行并回退修复工件。
@@ -116,6 +117,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
    - 实现 Vue 组件抽取时，必须按计划落实真实生产调用方数量、`2+ 同语义`或单调用方例外、props / emits / slots、状态 owner、数据归一边界、Tailwind class 边界和验证面；不得抽出单调用方透传组件、泛 wrapper、DTO / form-model passthrough 组件、prop / emit 链更长的组件，或只为缩短文件 / 隐藏长 class 的组件。
 17. 如 scoped work 新增或修改用户可见行为、状态流、数据流、组件组合、前端架构或生产集成，必须按 expert-frontend-engineering policy 落地：
    - 保持用户旅程从入口到成功/失败/重试/取消/交接完整
+   - 如存在 page-design，必须落实其 UI / UX design contract：用户旅程、信息架构、视觉层级、交互优先级、状态反馈、响应式、可访问性和 UX 风险控制；合同缺失或实际代码无法落地时回退到 page-design / spec / plan，不能现场凭感觉设计
    - 按 spec / plan 逐字段落实业务展示语义、格式和精度；不能因为字段类型或字段名相似，就把业务含义不同的字段交给同一个通用 formatter
    - 按 spec / plan 落实链接、跳转字段和高亮 / 强调字段的业务目的、默认态、hover、focus、active、visited、disabled；不能把业务强调降级成组件默认 hover 效果
    - 明确 source state、derived state、form state、server state、route state、cache state、持久化边界各自 owner
@@ -233,6 +235,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
 - 已通过 framework 自动审批的实现任务已完成。
 - 执行上下文与命令范围符合 `speed_profile`，没有为小改动做无关仓库级探索，也没有因提速遗漏必要影响面。
 - 没有实现 plan 之外或缺少 source-grounding 标签的行为。
+- `execution/changelog.md` 已包含基于实际 diff 的 introduced-content provenance ledger；所有产品可见内容和业务语义均逐项映射到需求原文或人工确认，技术 hunk 明确为 `product-content delta: none`，不存在事后补来源。
 - plan 的 execute-readiness 合同已被兑现；没有靠猜测补齐业务功能点、业务规则、字段语义、权限 / 可见性、校验口径、错误文案、文件、符号、接口、状态、步骤、异常分支、清理对象或验证命令。
 - 如存在 user intent contract，执行结果同时满足 literal request 与 practical goal，且没有采用 forbidden interpretations。
 - 如添加或修改生产代码，已按 type-first、fail-fast、strict null、maintainability-first、pure functions over classes、naming、no magic variables、boundary UI states 规则落实并记录。
@@ -269,6 +272,7 @@ description: Stage subskill for execution. Implement only framework-approved tas
 - 不能发明新需求。
 - 不能在修复 verify / review blocker 后停下等待用户复查；必须进入 verify / review 自愈闭环。
 - 不能实现没有来源锚定、未进入 framework-approved plan 的行为。
+- 不能把代码事实、测试、相邻模块、组件惯例或质量政策当成新增产品内容的授权；不能在实现后修改 spec / plan 为已写代码补造依据。
 - 不能猜 plan 未定义的产品行为。
 - 不能猜 plan 未定义的字段业务含义、展示格式、展示精度、强调目的或交互态；不能用通用 formatter、通用 link 样式或相邻模块习惯替代 spec / plan。
 - 不能猜 plan 未定义的业务功能点、业务规则、条件分支、字段语义、权限 / 可见性、校验口径、错误文案、文件、符号、数据结构、接口字段、状态流、异常分支、清理对象、样式方案或验证命令。

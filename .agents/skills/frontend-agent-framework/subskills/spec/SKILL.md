@@ -46,7 +46,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - 当前交付单元的 `spec/spec.md`
    - 当前交付单元的 `spec/clarifications.md`
    - 若 `state.json.speed_profile` 为 `S0` / `S1`，可使用 compact spec：必需章节仍保留，不适用章节用一行写明 `不适用：<reason>`，但业务逻辑、source grounding、pattern decision 和适用质量约束不能省略。
-5. 先建立 spec source-grounding mapping；每个材料性行为、字段、交互、状态规则、API 契约、依赖、验收标准和实现约束都必须标注来源标签与引用。
+5. 先建立 spec source-grounding mapping 和 closed-world product content allowlist；每个材料性行为、字段、文案、控件、交互、状态规则、默认值、校验、权限、导航、API / payload 语义、状态映射、埋点、验收标准和实现约束都必须标注来源标签与引用。任何产品可见内容或业务语义必须由需求原文或人工确认直接授权，不能只用代码事实或安全推导授权。
 6. 把行为定义写到 downstream 可执行、可审查、可验证的粒度。
 7. 明确把行为写到与 `plan` 对齐的 function-complete granularity：
    - 表单要写字段、必填/选填、控件、校验、状态、提交结果
@@ -65,7 +65,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
    - 校验触发时机（输入中 / blur / submit）
 9. 如果上游需求源已经给出字段、列、交互、状态、流程细节，这些信息必须进入 spec，不能因为 intake 摘要粗化而丢失。
 10. 如果 requirement-splitting 已经按模块拆分了内容，当前模块 spec 只能承接当前模块功能单元，不能重新合并多个模块。
-11. 如果仍有未知信息，写入当前交付单元 `spec/clarifications.md`，作为显式 clarification 或框架可接受 assumption；如果该未知信息需要人工确认，不能在本阶段请求用户审批，必须回退到 `requirement-analysis`、`intake` 或 `bugfix-intake` 的前置确认 gate。
+11. 如果仍有未知信息，写入当前交付单元 `spec/clarifications.md`。产品可见内容、业务语义、数据语义、校验、权限、交互、文案、默认行为或 API 含义不得作为框架可接受 assumption，必须标记 `missing-source` 并回退到 `requirement-analysis`、`intake` 或 `bugfix-intake` 的前置确认 gate。框架 assumption 仅允许用于可逆、非用户可见且不改变任何已批准语义的技术选择。
 12. 如果某个行为、字段、状态、交互、校验、接口、验收标准或模块只有常规做法、相邻模块、样例内容或偏好实现支撑，不能写入 spec 正文，只能写入 clarification、missing-source 或 out-of-scope 记录。
 13. 如果 requirement-analysis 或用户当前输入包含 user intent contract，spec 必须承接并细化：
    - literal request
@@ -182,6 +182,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
   - API contract source / type reuse / protobuf handling / adapter-boundary 决策
   - expert frontend engineering constraints
   - field display semantics and interaction visual-state contracts
+  - UI / UX design contract（如存在 page-design 或 UI-heavy 范围）
   - production code quality constraints
   - human review readiness constraints
   - functional-programming constraints
@@ -201,6 +202,7 @@ description: Stage subskill for specification. Turn intake artifacts into the fo
 - spec 已记录 self-healing completion bar：需求一致性、业务逻辑、语法 / 类型、运行时安全、代码组织、可维护性、技术债 blocker 和完成条件。
 - 行为颗粒度已达到与 `plan` 对齐的 function-complete granularity。
 - 如存在 user intent contract，spec 已保留 practical goal、forbidden interpretations、success criteria 和 intent-level verification checks。
+- 如存在 page-design，spec 已承接用户旅程、信息架构、视觉层级、交互反馈、响应式、可访问性和 UX 风险控制，不能只承接静态布局。
 - spec 已记录 responsibility boundaries、side-effect placement、duplication ownership、complexity guardrails、pattern use / rejection。
 - spec 已记录 pattern-fit evaluation、pattern depth level 和前端语法实现形态；如选择 direct code，已按信号粒度写明无信号理由或被触发候选的拒绝理由，没有机械枚举无关模式。
 - spec 已记录新增 helper / hook / mapper / Vue SFC / utility file 的 locality decision；单页面单调用方逻辑没有被无理由批准抽到独立文件。

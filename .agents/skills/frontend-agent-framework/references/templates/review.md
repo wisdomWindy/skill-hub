@@ -101,10 +101,15 @@ Required sections:
 `source grounding assessment` must include:
 
 - result (`pass` or `fail`)
-- whether implementation behavior maps back to framework-approved source-grounding labels
+- independent reverse diff inventory for every added or changed field, copy item, control, interaction, branch, state, default, validation, permission, navigation target, API / payload semantic, status mapping, analytics event, and acceptance behavior
+- whether each product-content item maps through the plan allowlist to exact original requirement wording or an explicit confirmation record
+- whether technical-only hunks are truly `product-content delta: none` and code facts were used only as implementation constraints
+- whether upstream artifacts were edited after implementation to rationalize unsupported code
 - ungrounded behavior, neighboring-module expansion, sample-content expansion, convention-based expansion, or preference-based expansion found or ruled out
 - whether any missing-source item was incorrectly implemented as confirmed behavior
 - required follow-up if failed
+
+Missing reverse-inventory items, broken original-source chains, code-fact-only product semantics, or post-hoc grounding are blocking findings and require `fail`.
 
 `architecture reuse assessment` is required when the scoped work touches business rules, validation, filtering, sorting, option building, permission checks, payload construction, status mapping, adapter / mapper normalization, view-model construction, helper logic, or state derivation. It must include:
 
@@ -126,6 +131,7 @@ Required sections:
 
 - result (`pass` or `fail`)
 - end-to-end user journey findings
+- page-design UI / UX contract findings when a page-design artifact exists: information architecture, visual hierarchy, feedback states, responsive behavior, accessibility inputs, and UX risk controls
 - field-level business display semantics findings or reference to `field display semantics assessment`
 - state ownership and data lifecycle findings
 - async correctness findings for loading, dedupe, cancellation, stale response, race semantics, idempotency, and retry when applicable

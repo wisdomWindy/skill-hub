@@ -39,10 +39,10 @@ description: Stage subskill for intake. Create the request workspace from a PRD-
    - 初始触发条件
    - 初始上下文来源
    - 预期人工交接点
-6. 在 `artifacts/prd-snapshot.md` 中做结构化提取，而不是薄摘要；直接变更请求也使用该文件作为下游可消费的 source snapshot。
+6. 在 `artifacts/prd-snapshot.md` 中做结构化提取，而不是薄摘要；直接变更请求也使用该文件作为下游可消费的 source snapshot。必须建立 verbatim source evidence index，保留需求原文、稳定章节锚点或用户直接指令原话；归纳摘要不能成为独立授权来源。
 7. 如果 PRD 或直接变更指令已明确给出字段、表格、展示、交互、校验、loading、流程分支、修改目标或删除目标等细节，必须将这些显式约束规范化写入 `artifacts/prd-snapshot.md`。
 8. 如果上游来源结构不一致或信息不完整，区分“已确认事实”和“开放问题”，不要混成模糊总结。
-9. 对直接变更请求，本阶段是其 source-grounding 与人工确认前置 gate：用户直接指令是主来源，仓库事实只能用于定位影响面、引用链和必要清理闭包，不能扩展为相邻重构、额外优化或未请求的功能。
+9. 对直接变更请求，本阶段是其 source-grounding 与人工确认前置 gate：用户直接指令是主来源，必须建立 closed-world product scope allowlist，逐项引用用户原话。仓库事实只能用于定位影响面、引用链和必要清理闭包，不能扩展为相邻重构、额外优化、未请求功能或新的产品语义。
 10. 对直接变更请求，如果目标、范围、预期结果、禁止解释、关键规则、歧义内容、模糊内容、来源依据或可观察完成条件仍需用户确认，必须停在 intake 并记录阻塞原因；不能把确认推迟到 `spec` 或 `plan`。
 11. 初始化 `state.json.speed_profile`，按 `workflow-efficiency.md` 选择最低安全档位：
    - `S0 trivial`：单点局部修改 / 删除 / 文案 / 显式清理，影响闭包清楚
@@ -82,6 +82,7 @@ description: Stage subskill for intake. Create the request workspace from a PRD-
 - `artifacts/prd-snapshot.md` 已生成。
 - `artifacts/prd-snapshot.md` 没有把上游明确行为约束压缩成过粗摘要。
 - `artifacts/prd-snapshot.md` 已按请求适用区分 source-backed、code-fact-backed、confirmed-decision、source-derived、missing-source 和 out-of-scope 内容。
+- `artifacts/prd-snapshot.md` 已保留 verbatim source evidence index；直接变更请求已建立 closed-world product scope allowlist，且归纳摘要、代码事实或相邻模块没有被当成产品授权来源。
 - 直接变更请求如需人工确认，或存在会影响 downstream 的歧义 / 模糊内容，已在 intake 阶段解决或阻塞，没有把确认推迟到 `spec` / `plan`。
 - 直接变更请求没有把仓库相邻行为、样例内容或常规做法扩展成本次范围。
 - `state.json` 已初始化完成，且：

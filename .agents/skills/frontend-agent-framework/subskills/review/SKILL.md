@@ -48,7 +48,7 @@ description: Stage subskill for review. Review correctness, standards compliance
 4.1. 按 `self-healing-loop.md` 做最终自愈评审：独立审查变更代码和功能链路，将发现项归类为 requirement-mismatch、plan-gap、architecture-gap、logic-error、syntax-type-error、runtime-error、code-organization-error、maintainability-error、technical-debt-blocker，并为每个 blocker 指定自动回流目标。
    - 必须检查 bounded-loop 限制：当前交付单元 self-healing iteration 不得超过 7；同一 blocker 在同一 owning stage 连续失败不得超过 2 次；同一 blocker 总失败不得超过 3 次；本轮必须产生新证据、新修复、更窄诊断或升级。
    - 如果超过上限或本轮无进展，不能继续回流修复，必须记录 `self-healing loop assessment: fail` 并要求主 skill 设置 `loop.state=blocked`。
-5. 检查实现、验证结论与 review 发现是否全部回溯到 framework-approved spec / plan 的 source-grounding 条目；任何无来源行为、相邻模块扩展、样例内容扩展或常规做法扩展均按 blocker 处理。
+5. 独立从实际 diff 做反向来源审计，不复用 verification 的结论作为唯一证据。枚举每个新增或修改的字段、文案、控件、交互、分支、状态、默认值、校验、权限、导航、API / payload 语义、状态映射、埋点和验收行为，逐项从 plan allowlist 追溯到需求原文或人工确认；技术 hunk 必须确认为 `product-content delta: none`。任何漏项、断链、仅靠代码事实 / 测试 / 相邻模块 / 常规做法授权产品语义、或事后修改工件补来源的情况均按 blocker 处理，并令 `source grounding assessment: fail`。
 6. 既看功能正确性，也看 clean-code 和 functional-programming 合规性。逐个检查本次新增或扩大作用域的常量是否具有稳定业务语义、约束、必要快照、复杂表达式简化或真实复用价值；以下情况按 blocker 处理：
    - 只给单次使用的显然字面量、模板片段、对象 / 数组、简单属性访问或简单表达式换名
    - 名称只是复述值或下一步操作，移除常量后代码同样清晰且不损失正确性
@@ -82,6 +82,7 @@ description: Stage subskill for review. Review correctness, standards compliance
    - request-layer ownership
 14. 检查 expert-frontend-engineering policy 是否被正确应用；以下情况按 blocker 处理：
    - 用户旅程只有 happy path，缺少失败、重试、取消、权限、disabled、交接或成功后状态
+   - 存在 page-design 但实现或计划没有落实其 UI / UX 合同：信息架构、视觉层级、主次操作、反馈状态、响应式、可访问性或 UX 风险控制缺失
    - touched 展示字段的业务语义、格式或精度与 spec / plan 不一致，例如业务含义不同的字段被同一个通用 formatter 错误处理
    - 链接、跳转字段、高亮 / 强调字段的业务目的、默认态、hover、focus、active、visited、disabled 与 spec / plan 不一致；需求里的业务强调被误做成组件默认 hover 效果
    - mutable state owner 不清，derived state 被无理由写入，或同一业务状态在多个位置可写
@@ -260,6 +261,7 @@ description: Stage subskill for review. Review correctness, standards compliance
 - 不能在缺少 self-healing loop assessment 或仍有 framework 可恢复 blocker 时宣称 merge-ready / complete。
 - 不能在同一 blocker 已超出重试上限或无进展时继续循环。
 - 不能接受没有来源锚定的行为或从常规做法、相邻模块、样例内容、个人偏好扩展出来的行为。
+- 不能接受仅在 downstream 工件中自我引用、没有追溯到需求原文或人工确认的行为；不能接受实现后补写工件来合理化已产生的代码。
 - 不能因为“功能能跑”就忽略严重的可维护性问题。
 - 不能把需求不一致、逻辑错误、语法 / 类型错误、运行时错误、代码组织错误、可维护性错误或技术债 blocker 留给用户后续发现。
 - 不能因为自动化验证通过就忽略人工评审可读性、diff scope、局部惯例、证据质量或 reviewer trust。

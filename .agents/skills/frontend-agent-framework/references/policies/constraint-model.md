@@ -48,7 +48,7 @@ Use these families to decide where a new rule belongs. Use `policy-index.md` for
 - Existing-code modification: change-chain and removal-cleanup rules in templates and execute / verify / review.
 - Code quality: clean-code, production-code-quality, functional-programming, design-patterns, expert-frontend-engineering.
 - Architecture: frontend-architecture, architecture-design, code-context.
-- Styling and components: frontend-components, vue-component-extraction, page-design, spec / plan / execute / verify / review.
+- Styling and components: ui-ux-design, frontend-components, vue-component-extraction, page-design, spec / plan / execute / verify / review.
 - API and types: api-contracts, typescript-context, spec / plan / execute / verify / review.
 
 If a rule spans multiple families, put the detailed definition in the most specific policy and add only cross-family hooks elsewhere.
@@ -83,6 +83,7 @@ When constraints appear to conflict:
 
 - User-confirmed source and repository-local AGENTS constraints can narrow implementation choices but must not weaken this framework's built-in gates.
 - Source-grounding blocks implementation scope expansion even if a code-quality policy suggests an improvement.
+- Source-grounding uses a closed-world scope: code facts, tests, neighboring modules, design systems, and quality policies can constrain implementation but cannot authorize new product-facing or business-semantic content. Such content requires an original source reference or explicit human confirmation, and post-hoc artifact edits cannot legitimize code written first.
 - User intent blocks technically compliant work that relocates complexity, risk, ambiguity, or responsibility.
 - Architecture reuse can require extraction only after Anti-DRY criteria pass; wrong abstraction is a blocker.
 - Frontend architecture quality can reject code that is locally correct but has unclear ownership, reversed dependencies, duplicated writable state, DTO leakage, unjustified extension seams, unowned compatibility paths, or unverifiable architecture boundaries.
@@ -96,7 +97,7 @@ When constraints appear to conflict:
 - Code-review checklist assessment is planned before execution, followed during execution, and finalized in review for robustness, maintainability, performance / memory, and technology-stack anchoring; it can fail code that otherwise passes implementation-level policies when reviewer-facing production risks remain or when execute did not follow the approved plan contract.
 - Expert-frontend-engineering coordinates end-to-end frontend concerns across state ownership, async correctness, interaction resilience, performance boundaries, evolution safety, and evidence. It should reference specific policies instead of duplicating them.
 - Field display semantics are owned by `expert-frontend-engineering.md` for business-visible behavior and by `frontend-components.md` for visual-state styling mechanics. Generic formatter use or interaction-only affordance cannot override source-grounded field contracts.
-- Frontend-components owns styling mechanics; vue-component-extraction owns Vue SFC extraction criteria and props / emits / slots boundaries; production-code-quality owns boundary UI states.
+- UI-UX-design owns page-design quality, user journey, information architecture, visual hierarchy, interaction confidence, responsive usability, accessibility design inputs, and UX risk. Frontend-components owns styling mechanics; vue-component-extraction owns Vue SFC extraction criteria and props / emits / slots boundaries; production-code-quality owns boundary UI states.
 - API-contracts and TypeScript-context own contract/type sources; production-code-quality owns local type precision and null/failure handling.
 
 If a conflict materially changes behavior, scope, data semantics, API meaning, permissions, or user intent, roll back to the front-loaded confirmation gate instead of resolving it in `execute`.

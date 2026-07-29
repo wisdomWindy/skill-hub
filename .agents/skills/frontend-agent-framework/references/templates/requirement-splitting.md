@@ -67,6 +67,7 @@ For each module, list:
 - code-fact-backed constraints carried into the module
 - confirmed decisions carried into the module
 - safe source-derived consequences carried into the module
+- closed-world product scope allowlist items assigned to the module, each retaining its exact original requirement or confirmation reference
 - missing-source items that remain blocked, external-interface pending, or non-blocking
 - out-of-scope adjacent ideas that must not enter this module
 
@@ -146,4 +147,4 @@ Rules:
 
 For this module, list every material carried-forward item with its grounding label and source reference.
 
-Downstream `spec` may only use items labeled `source-backed`, `code-fact-backed`, `confirmed-decision`, or safe `source-derived`.
+Downstream `spec` may only use items labeled `source-backed`, `code-fact-backed`, `confirmed-decision`, or safe `source-derived`. New product-facing or business-semantic content must also appear in the module's closed-world product scope allowlist with an exact original requirement or confirmation reference.

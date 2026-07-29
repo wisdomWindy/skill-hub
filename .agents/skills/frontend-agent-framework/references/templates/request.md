@@ -167,13 +167,27 @@ For direct-change requests, this artifact is still named `prd-snapshot.md` for c
 
 Required sections:
 
+- verbatim source evidence index
 - source summary
 - key business goals
 - explicit behavior constraints
+- closed-world product scope allowlist
 - forms, tables, displays, and interactions extracted from source
 - workflow and state rules extracted from source
 - relevant modules or pages
 - notable open questions from the upstream PRD or direct instruction
+
+### `verbatim source evidence index`
+
+Preserve exact requirement excerpts or stable section anchors for every material product-facing or business-semantic item. Normalized summaries are navigation aids only and must not become independent authority.
+
+For direct-change requests, quote the user's active instruction verbatim and distinguish it from repository observations. For retrieved PRDs, preserve document section identifiers and exact excerpts sufficient to audit downstream claims.
+
+### `closed-world product scope allowlist`
+
+For direct-change requests, list every product-facing or business-semantic addition or modification authorized by the user's exact instruction. Anything not listed is `missing-source` or `out-of-scope`; repository code and neighboring behavior cannot add entries.
+
+For PRD-driven requests, record an intake-level preliminary list without extending it. `requirement-analysis` must validate and replace it with the durable closed-world allowlist before downstream design or spec.
 
 ### `explicit behavior constraints`
 
@@ -189,6 +203,7 @@ At minimum, extract and normalize:
 - workflow steps, branches, and state-transition rules already present in the source
 
 Do not replace explicit upstream detail with vague summaries such as "contains a form" or "supports table operations" when the source already names the fields, columns, actions, validations, or state rules.
+Do not add a plausible field, state, copy item, interaction, default, validation, permission, navigation target, API semantic, or feedback behavior when the source does not state it. Record the absence instead.
 
 ### `forms, tables, displays, and interactions extracted from source`
 
