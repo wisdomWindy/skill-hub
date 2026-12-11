@@ -7,11 +7,13 @@ import PublicLayout from '@/layouts/PublicLayout.vue'
 import { loadSiteConfig } from '@skill-hub/content'
 import SkillCard from '@/features/skills/components/SkillCard.vue'
 import SkillGridEmptyState from '@/features/skills/components/SkillGridEmptyState.vue'
-import { getLatestSkills } from '@/features/skills/queries/skill-queries'
+import { loadPublishedSkills } from '@/features/skills/queries/skill-queries'
 
 const router = useRouter()
 const siteConfig = loadSiteConfig()
-const latestSkills = getLatestSkills(4)
+const publishedSkills = loadPublishedSkills()
+const latestSkills = publishedSkills.slice(0, 4)
+const publishedSkillCount = publishedSkills.length
 const searchModel = ref('')
 
 useHead({
@@ -104,7 +106,7 @@ function navigateToDirectory() {
         <ul>
           <li class="leading-[1.8] text-[var(--text-muted)]">搜索和筛选都在客户端完成，反馈几乎即时。</li>
           <li class="leading-[1.8] text-[var(--text-muted)]">技能卡片和详情页会提前生成，适合 GitHub Pages 静态交付。</li>
-          <li class="leading-[1.8] text-[var(--text-muted)]">目录中已经接入 {{ latestSkills.length }} 个已发布的示例技能。</li>
+          <li class="leading-[1.8] text-[var(--text-muted)]">目录中已经接入 {{ publishedSkillCount }} 个已发布的示例技能。</li>
         </ul>
       </aside>
     </section>

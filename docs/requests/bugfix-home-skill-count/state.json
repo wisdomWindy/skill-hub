@@ -1,0 +1,39 @@
+{
+  "request_id": "bugfix-home-skill-count",
+  "source": {
+    "type": "direct_instruction",
+    "path": "chat",
+    "version": "n/a",
+    "updated_at": "2026-12-11"
+  },
+  "stage": "complete",
+  "status": "complete",
+  "speed_profile": {
+    "profile": "S1",
+    "reason": "单模板绑定错误 + 一处随之产生的死代码清理",
+    "context_budget": "HomeView.vue、skill-queries.ts、构建产物",
+    "artifact_density": "compact"
+  },
+  "page_design_required": false,
+  "architecture_design_required": false,
+  "artifacts": {
+    "request": "docs/requests/bugfix-home-skill-count/request.md",
+    "spec": "docs/requests/bugfix-home-skill-count/spec/spec.md",
+    "plan": "docs/requests/bugfix-home-skill-count/plan/plan.md",
+    "changelog": "docs/requests/bugfix-home-skill-count/execution/changelog.md",
+    "verification": "docs/requests/bugfix-home-skill-count/verification/verification.md",
+    "review": "docs/requests/bugfix-home-skill-count/review/review.md"
+  },
+  "approvals": {
+    "spec_approved": true,
+    "plan_approved": true
+  },
+  "module_flow": null,
+  "loop": {
+    "iteration": 4,
+    "state": "complete",
+    "last_completed_stage": "review",
+    "pending_gate": null,
+    "reentry_reason": "new_request"
+  }
+}

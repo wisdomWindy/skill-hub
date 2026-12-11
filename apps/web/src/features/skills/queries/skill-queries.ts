@@ -81,10 +81,6 @@ export function getSkillById(skillId: string): SkillDetail | undefined {
   return record ? toSkillDetail(record) : undefined
 }
 
-export function getLatestSkills(limit = 4): SkillSummary[] {
-  return loadPublishedSkills({ sort: 'latest' }).slice(0, limit)
-}
-
 export function findRelatedSkillSummaries(
   currentSkill: SkillSummary,
   skills: SkillSummary[],
