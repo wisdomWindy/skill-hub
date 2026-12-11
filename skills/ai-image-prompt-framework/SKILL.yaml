@@ -1,0 +1,18 @@
+id: "agent-ai-image-prompt-framework"
+name: "AI 图像提示词框架"
+category: "other"
+version: "v1.0.0"
+shortDesc: "把一句模糊的出图想法整理成可直接粘贴的图像提示词，并按主体类型给出参数、变体与失败兜底。"
+fullDesc: "## AI 图像提示词框架\n\n把一句模糊的出图想法整理成可直接粘贴的图像提示词，并按主体类型给出参数、变体与失败兜底。\n\n## 来源\n\n该条目来自仓库本地 skill 文件：`skills/ai-image-prompt-framework/SKILL.md`。\n\n## 使用提示\n\n在 Codex 中可通过 `$ai-image-prompt-framework` 或对应工作流触发该 skill。"
+installCommand: "本地路径：skills/ai-image-prompt-framework"
+usageExamples:
+  - title: "在 Codex 中触发"
+    code: "$ai-image-prompt-framework"
+tags:
+  - "本地技能"
+  - "agent"
+  - "创作"
+status: "published"
+installCount: 0
+createdAt: "2026-07-08T00:00:00.000Z"
+updatedAt: "2026-07-08T00:00:00.000Z"

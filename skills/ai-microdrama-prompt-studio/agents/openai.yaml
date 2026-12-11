@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI 漫剧提示词工作室"
+  short_description: "内部完成全剧，交付参考图、配乐与 H3 提示词"
+  default_prompt: "Use $ai-microdrama-prompt-studio to create a complete microdrama internally and deliver only copy-ready image prompts, minimax_h3_music instrumental prompts, and MiniMax H3 episode-video prompts."

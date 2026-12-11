@@ -1,0 +1,43 @@
+{
+  "request_id": "change-skills-directory-consolidation",
+  "source": {
+    "type": "direct_instruction",
+    "path": "chat",
+    "version": "n/a",
+    "updated_at": "2026-12-11"
+  },
+  "stage": "complete",
+  "status": "complete",
+  "speed_profile": {
+    "profile": "S2",
+    "reason": "内容目录重组 + 生成器语义变化 + 跨包数据路径与缓存输入更新，单仓库单应用范围，无新模块",
+    "context_budget": "skills/_data 两目录、内容包读取点、生成器、turbo inputs、README、相关测试",
+    "artifact_density": "compact"
+  },
+  "page_design_required": false,
+  "architecture_design_required": true,
+  "artifacts": {
+    "request": "docs/requests/change-skills-directory-consolidation/request.md",
+    "prd_snapshot": "docs/requests/change-skills-directory-consolidation/artifacts/prd-snapshot.md",
+    "spec": "docs/requests/change-skills-directory-consolidation/spec/spec.md",
+    "clarifications": "docs/requests/change-skills-directory-consolidation/spec/clarifications.md",
+    "architecture_design": "docs/requests/change-skills-directory-consolidation/design/architecture-design.md",
+    "plan": "docs/requests/change-skills-directory-consolidation/plan/plan.md",
+    "task_board": "docs/requests/change-skills-directory-consolidation/plan/task-board.md",
+    "changelog": "docs/requests/change-skills-directory-consolidation/execution/changelog.md",
+    "verification": "docs/requests/change-skills-directory-consolidation/verification/verification.md",
+    "review": "docs/requests/change-skills-directory-consolidation/review/review.md"
+  },
+  "approvals": {
+    "spec_approved": true,
+    "plan_approved": true
+  },
+  "module_flow": null,
+  "loop": {
+    "iteration": 6,
+    "state": "complete",
+    "last_completed_stage": "review",
+    "pending_gate": null,
+    "reentry_reason": "new_request"
+  }
+}

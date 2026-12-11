@@ -1,0 +1,26 @@
+{
+  "name": "@skill-hub/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Content domain layer: YAML skill records, site config and view-model adapters.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "generate:skills": "node scripts/generate-skill-records.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vite": "^7.0.4",
+    "vitest": "^3.2.4"
+  }
+}

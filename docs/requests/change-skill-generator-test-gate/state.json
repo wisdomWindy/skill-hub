@@ -1,0 +1,43 @@
+{
+  "request_id": "change-skill-generator-test-gate",
+  "source": {
+    "type": "direct_instruction",
+    "path": "chat",
+    "version": "n/a",
+    "updated_at": "2026-12-11"
+  },
+  "stage": "complete",
+  "status": "complete",
+  "speed_profile": {
+    "profile": "S2",
+    "reason": "生成器拆分为可测模块并迁移归属 + 新增契约测试 + 脚本别名，跨包文件归属变化",
+    "context_budget": "生成器、content 包脚本与测试配置、skills 数据、README、根脚本",
+    "artifact_density": "compact"
+  },
+  "page_design_required": false,
+  "architecture_design_required": true,
+  "artifacts": {
+    "request": "docs/requests/change-skill-generator-test-gate/request.md",
+    "prd_snapshot": "docs/requests/change-skill-generator-test-gate/artifacts/prd-snapshot.md",
+    "spec": "docs/requests/change-skill-generator-test-gate/spec/spec.md",
+    "clarifications": "docs/requests/change-skill-generator-test-gate/spec/clarifications.md",
+    "architecture_design": "docs/requests/change-skill-generator-test-gate/design/architecture-design.md",
+    "plan": "docs/requests/change-skill-generator-test-gate/plan/plan.md",
+    "task_board": "docs/requests/change-skill-generator-test-gate/plan/task-board.md",
+    "changelog": "docs/requests/change-skill-generator-test-gate/execution/changelog.md",
+    "verification": "docs/requests/change-skill-generator-test-gate/verification/verification.md",
+    "review": "docs/requests/change-skill-generator-test-gate/review/review.md"
+  },
+  "approvals": {
+    "spec_approved": true,
+    "plan_approved": true
+  },
+  "module_flow": null,
+  "loop": {
+    "iteration": 6,
+    "state": "complete",
+    "last_completed_stage": "review",
+    "pending_gate": null,
+    "reentry_reason": "new_request"
+  }
+}

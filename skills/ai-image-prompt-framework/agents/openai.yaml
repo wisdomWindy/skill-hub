@@ -1,0 +1,7 @@
+interface:
+  display_name: "AI Image Prompt Framework"
+  short_description: "Text-to-image and image-to-image prompt engineering"
+  default_prompt: "Use $ai-image-prompt-framework to turn my image idea into a paste-ready prompt, deciding whether it should be text-to-image or image-to-image."
+
+policy:
+  allow_implicit_invocation: true

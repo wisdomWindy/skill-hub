@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI 音乐视频提示词工作室"
+  short_description: "从 MP3 创作等时长故事、分镜与单一动作参考视频提示词"
+  default_prompt: "Use $ai-music-video-prompt-studio to analyze my MP3 and create a duration-matched story, storyboard, single-action motion plates, and reference-to-video prompt document."

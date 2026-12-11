@@ -1,0 +1,18 @@
+id: "agent-ai-microdrama-prompt-studio"
+name: "AI 漫剧提示词工作室"
+category: "other"
+version: "v1.0.0"
+shortDesc: "从开场到自然的收尾，产出可直接执行的 AI 漫剧图像、音乐与分集视频提示词包。"
+fullDesc: "## AI 漫剧提示词工作室\n\n从开场到自然的收尾，产出可直接执行的 AI 漫剧图像、音乐与分集视频提示词包。\n\n## 来源\n\n该条目来自仓库本地 skill 文件：`skills/ai-microdrama-prompt-studio/SKILL.md`。\n\n## 使用提示\n\n在 Codex 中可通过 `$ai-microdrama-prompt-studio` 或对应工作流触发该 skill。"
+installCommand: "本地路径：skills/ai-microdrama-prompt-studio"
+usageExamples:
+  - title: "在 Codex 中触发"
+    code: "$ai-microdrama-prompt-studio"
+tags:
+  - "本地技能"
+  - "agent"
+  - "创作"
+status: "published"
+installCount: 0
+createdAt: "2026-07-08T00:00:00.000Z"
+updatedAt: "2026-07-08T00:00:00.000Z"

@@ -1,0 +1,43 @@
+{
+  "request_id": "change-monorepo-pnpm-turborepo",
+  "source": {
+    "type": "direct_instruction",
+    "path": "chat",
+    "version": "n/a",
+    "updated_at": "2026-12-11"
+  },
+  "stage": "complete",
+  "status": "complete",
+  "speed_profile": {
+    "profile": "S3",
+    "reason": "构建体系迁移 + 全仓库 import 改写 + CI 契约变更，属于迁移与架构敏感型工作",
+    "context_budget": "全仓库构建配置、内容层、引用闭包、CI 与文档",
+    "artifact_density": "full"
+  },
+  "page_design_required": false,
+  "architecture_design_required": true,
+  "artifacts": {
+    "request": "docs/requests/change-monorepo-pnpm-turborepo/request.md",
+    "prd_snapshot": "docs/requests/change-monorepo-pnpm-turborepo/artifacts/prd-snapshot.md",
+    "spec": "docs/requests/change-monorepo-pnpm-turborepo/spec/spec.md",
+    "clarifications": "docs/requests/change-monorepo-pnpm-turborepo/spec/clarifications.md",
+    "architecture_design": "docs/requests/change-monorepo-pnpm-turborepo/design/architecture-design.md",
+    "plan": "docs/requests/change-monorepo-pnpm-turborepo/plan/plan.md",
+    "task_board": "docs/requests/change-monorepo-pnpm-turborepo/plan/task-board.md",
+    "changelog": "docs/requests/change-monorepo-pnpm-turborepo/execution/changelog.md",
+    "verification": "docs/requests/change-monorepo-pnpm-turborepo/verification/verification.md",
+    "review": "docs/requests/change-monorepo-pnpm-turborepo/review/review.md"
+  },
+  "approvals": {
+    "spec_approved": true,
+    "plan_approved": true
+  },
+  "module_flow": null,
+  "loop": {
+    "iteration": 6,
+    "state": "complete",
+    "last_completed_stage": "review",
+    "pending_gate": null,
+    "reentry_reason": "new_request"
+  }
+}

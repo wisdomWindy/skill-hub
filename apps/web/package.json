@@ -1,0 +1,38 @@
+{
+  "name": "@skill-hub/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SkillHub static site (Vue 3 + Vite SSG).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite-ssg build src/app/main.ts",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@skill-hub/content": "workspace:*",
+    "@unhead/vue": "^1.11.13",
+    "highlight.js": "^11.11.1",
+    "markdown-it": "^14.1.0",
+    "pinia": "^3.0.3",
+    "sanitize-html": "^2.17.0",
+    "vite-ssg": "^28.2.2",
+    "vue": "^3.5.18",
+    "vue-router": "^4.5.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.2",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.3.2",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.4",
+    "vitest": "^3.2.4",
+    "vue-tsc": "^2.2.12"
+  }
+}
